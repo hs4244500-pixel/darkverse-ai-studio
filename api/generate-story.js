@@ -12,8 +12,12 @@ export default async function handler(req, res) {
 
     const { prompt } = req.body || {};
 
-    if (!prompt) {
+    if (typeof prompt !== "string" || !prompt.trim()) {
       return res.status(400).json({ error: "Prompt is required" });
+    }
+
+    if (prompt.length > 12000) {
+      return res.status(413).json({ error: "Prompt is too long. Please shorten your story request." });
     }
 
     const response = await fetch(
