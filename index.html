@@ -808,7 +808,6 @@ async function generateCharacterImage(){
 }
 
 renderCharacterProfiles();
-renderImageLibrary();
 
 const TABS = ['story', 'characters', 'scenes', 'library'];
 
@@ -826,18 +825,19 @@ function switchTab(name){
 
 let savedSceneImages=[];
 try{savedSceneImages=JSON.parse(localStorage.getItem('darkverse_scene_images')||'[]')||[]}catch(e){savedSceneImages=[]}
+renderImageLibrary();
 function saveSceneImages(){try{localStorage.setItem('darkverse_scene_images',JSON.stringify(savedSceneImages));return true}catch(e){return false}}
-function getSceneEntries(){return Object.keys(lastStorySections||{}).filter(k=>/^scene-\\d+$/.test(k)).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(key=>({key,text:lastStorySections[key]||''}))}
+function getSceneEntries(){return Object.keys(lastStorySections||{}).filter(k=>/^scene-\d+$/.test(k)).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(key=>({key,text:lastStorySections[key]||''}))}
 function renderScenesTab(){
  const el=document.getElementById('sceneStudioList');if(!el)return;const entries=getSceneEntries();
  if(!entries.length){el.className='empty-state';el.textContent='Generate a story first (Story tab) to see its scenes here.';updateVideoAvailability();return}
  el.className='';
- el.innerHTML=entries.map((item,i)=>{const v=item.text.match(/Visual:\\s*([^\\n]*)/i),voice=item.text.match(/Voiceover:\\s*([^\\n]*)/i),saved=savedSceneImages.find(x=>x.sceneKey===item.key);
+ el.innerHTML=entries.map((item,i)=>{const v=item.text.match(/Visual:\s*([^\n]*)/i),voice=item.text.match(/Voiceover:\s*([^\n]*)/i),saved=savedSceneImages.find(x=>x.sceneKey===item.key);
  return '<div class="card"><h2>Scene '+(i+1)+'</h2><p class="note">'+escapeHtml((v?v[1]:item.text).slice(0,650))+'</p>'+(saved?'<img class="scene-image" src="'+escapeHtml(saved.imageDataUrl)+'" alt="Scene image">':'<div class="thumb-placeholder">🖼</div>')+'<div class="scene-actions"><button id="sceneGenBtn'+i+'" onclick="generateSceneImage('+i+')">'+(saved?'Regenerate image':'Generate scene image')+'</button>'+(voice?'<button onclick="speakScene('+i+')">🔊 Play narration</button>':'')+'</div><div class="character-status" id="sceneStatus'+i+'">'+(saved?'Image saved on this device.':'Ready to generate.')+'</div></div>'}).join('');
  updateVideoAvailability();
 }
 async function generateSceneImage(i){
- const item=getSceneEntries()[i];if(!item)return;const vm=item.text.match(/Visual:\\s*([^\\n]*)/i),visual=vm?vm[1]:item.text;
+ const item=getSceneEntries()[i];if(!item)return;const vm=item.text.match(/Visual:\s*([^\n]*)/i),visual=vm?vm[1]:item.text;
  const btn=document.getElementById('sceneGenBtn'+i),status=document.getElementById('sceneStatus'+i);btn.disabled=true;status.textContent='Generating with Cloudflare FLUX...';
  try{const r=await fetch('/api/generate-scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visual,characters:(lastStorySections.characters||'').slice(0,900),style:document.getElementById('visualStyleSelect')?.value||'Roblox 3D',sceneNumber:i+1})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Scene image generation failed.');
  const entry={sceneKey:item.key,sceneNumber:i+1,imageDataUrl:d.imageDataUrl,visual,createdAt:Date.now()};savedSceneImages=savedSceneImages.filter(x=>x.sceneKey!==item.key);savedSceneImages.unshift(entry);savedSceneImages=savedSceneImages.slice(0,4);if(!saveSceneImages())throw new Error('Browser storage is full. Download your images before saving more.');
@@ -846,7 +846,7 @@ async function generateSceneImage(i){
 }
 function speakScene(i){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){document.getElementById('videoStatus').textContent='Speech playback is not supported in this browser.';return}
- const item=getSceneEntries()[i];if(!item)return;const m=item.text.match(/Voiceover:\\s*([^\\n]*)/i);if(!m||!m[1])return;
+ const item=getSceneEntries()[i];if(!item)return;const m=item.text.match(/Voiceover:\s*([^\n]*)/i);if(!m||!m[1])return;
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m[1]);u.lang=document.getElementById('languageSelect')?.value==='English'?'en-IN':'hi-IN';speechSynthesis.speak(u)
 }
 function renderImageLibrary(){
