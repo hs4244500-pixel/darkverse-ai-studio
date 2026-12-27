@@ -136,7 +136,7 @@ select.field-input{
 .saved-character .saved-character-name{font-weight:700;color:var(--text);margin-bottom:4px;}
 .saved-character .saved-character-desc{font-size:.76rem;line-height:1.4;color:var(--muted);white-space:pre-wrap;}
 
-</style>
+.scene-image{width:100%;max-width:260px;display:block;border-radius:10px;margin:8px 0;border:1px solid var(--border)}.scene-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.scene-actions button{flex:1;min-width:120px;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);font-weight:600}.library-image{width:100%;max-width:130px;aspect-ratio:9/16;object-fit:cover;border-radius:8px}.video-progress{height:7px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:10px 0}.video-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--red))}</style>
 </head>
 <body>
 <div class="wrap">
@@ -263,19 +263,11 @@ select.field-input{
   </div>
 
   <div id="tab-scenes" class="tab-panel">
-    <div class="card">
-      <h2>Scene Studio</h2>
-      <p class="note">Scenes from your most recently generated story appear here, one card per scene.</p>
-      <div id="sceneStudioList" class="empty-state">Generate a story first (Story tab) to see its scenes here.</div>
-    </div>
-  </div>
-
-  <div id="tab-library" class="tab-panel">
-    <div class="card">
-      <h2>Image Library</h2>
-      <div id="imageLibrary" class="empty-state">No images yet. Character and scene images you generate will be saved here for preview and download.</div>
-    </div>
-  </div>
+<div class="card"><h2>Scene Studio</h2><p class="note">Generate scene frames from your latest story. Character descriptions guide the images, but exact identity matching is not guaranteed.</p><div id="sceneStudioList" class="empty-state">Generate a story first to see its scenes here.</div></div>
+<div class="card"><h2>Voice & Video Export</h2><p class="note">Listen to narration with your device's built-in speech voices. Export a silent vertical WebM storyboard from generated images; voice is preview-only and is not embedded.</p>
+<label class="field-label" for="videoSeconds">Seconds per scene</label><select id="videoSeconds" class="field-input"><option value="2">2 seconds</option><option value="3" selected>3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option></select>
+<button class="main" id="exportVideoBtn" onclick="exportStoryboardVideo()" disabled>🎬 Export Storyboard Video (WebM)</button><div class="video-progress"><i id="videoProgress"></i></div><div id="videoStatus" class="character-status">Generate at least one scene image to enable export.</div><a id="videoDownload" style="display:none;color:var(--purple);font-weight:700;" download="darkverse-storyboard.webm">Download storyboard video</a></div></div>
+<div id="tab-library" class="tab-panel"><div class="card"><h2>Project Library</h2><p class="note">Saved character and scene references are stored in this browser on this device.</p><div id="imageLibrary" class="empty-state">No saved images yet.</div></div></div>
 
 </div>
 
@@ -742,7 +734,7 @@ function downloadCharacter(index){
   if (!character || !character.imageDataUrl) return;
   const link = document.createElement('a');
   link.href = character.imageDataUrl;
-  link.download = (character.name || 'character').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-reference.jpg';
+  link.download = (character.name || 'character').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-reference.png';
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -783,10 +775,10 @@ async function generateCharacterImage(){
     }
 
     preview.innerHTML = '<img src="' + escapeHtml(data.imageDataUrl) + '" alt="' + escapeHtml(name) + ' generated character">'
-      + '<div class="preview-actions"><a id="downloadNewCharacter" download="character-reference.jpg">Download image</a></div>';
+      + '<div class="preview-actions"><a id="downloadNewCharacter" download="character-reference.png">Download image</a></div>';
     const downloadLink = document.getElementById('downloadNewCharacter');
     downloadLink.href = data.imageDataUrl;
-    downloadLink.download = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-reference.jpg';
+    downloadLink.download = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-reference.png';
     preview.style.display = 'block';
 
     const profile = {
@@ -816,6 +808,7 @@ async function generateCharacterImage(){
 }
 
 renderCharacterProfiles();
+renderImageLibrary();
 
 const TABS = ['story', 'characters', 'scenes', 'library'];
 
@@ -830,34 +823,55 @@ function switchTab(name){
   if (name === 'scenes') renderScenesTab();
 }
 
+
+let savedSceneImages=[];
+try{savedSceneImages=JSON.parse(localStorage.getItem('darkverse_scene_images')||'[]')||[]}catch(e){savedSceneImages=[]}
+function saveSceneImages(){try{localStorage.setItem('darkverse_scene_images',JSON.stringify(savedSceneImages));return true}catch(e){return false}}
+function getSceneEntries(){return Object.keys(lastStorySections||{}).filter(k=>/^scene-\\d+$/.test(k)).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(key=>({key,text:lastStorySections[key]||''}))}
 function renderScenesTab(){
-  const el = document.getElementById('sceneStudioList');
-  if (!el) return;
-  const sections = (typeof lastStorySections !== 'undefined' && lastStorySections) ? lastStorySections : {};
-  const sceneKeys = Object.keys(sections)
-    .filter(k => /^scene-\d+$/.test(k))
-    .sort((a, b) => parseInt(a.split('-')[1], 10) - parseInt(b.split('-')[1], 10));
-
-  if (!sceneKeys.length){
-    el.className = 'empty-state';
-    el.textContent = 'Generate a story first (Story tab) to see its scenes here.';
-    return;
-  }
-
-  el.className = '';
-  el.innerHTML = sceneKeys.map((key, idx) => {
-    const sceneText = sections[key] || '';
-    const visualMatch = sceneText.match(/Visual:\s*([^\n]*)/i);
-    const snippet = visualMatch ? visualMatch[1] : sceneText.split('\n')[0];
-    return '<div class="card scene-studio-card">'
-      + '<div class="thumb-placeholder">🖼</div>'
-      + '<div class="scene-studio-info">'
-      + '<h2 style="margin-bottom:6px;">Scene ' + (idx + 1) + '</h2>'
-      + '<p class="note" style="margin-bottom:10px;">' + escapeHtml(snippet || 'No visual description available.') + '</p>'
-      + '<button class="main" disabled>🖼 Generate Scene Image<span class="soon-badge">Coming in Phase 3 · Step 2</span></button>'
-      + '</div></div>';
-  }).join('');
+ const el=document.getElementById('sceneStudioList');if(!el)return;const entries=getSceneEntries();
+ if(!entries.length){el.className='empty-state';el.textContent='Generate a story first (Story tab) to see its scenes here.';updateVideoAvailability();return}
+ el.className='';
+ el.innerHTML=entries.map((item,i)=>{const v=item.text.match(/Visual:\\s*([^\\n]*)/i),voice=item.text.match(/Voiceover:\\s*([^\\n]*)/i),saved=savedSceneImages.find(x=>x.sceneKey===item.key);
+ return '<div class="card"><h2>Scene '+(i+1)+'</h2><p class="note">'+escapeHtml((v?v[1]:item.text).slice(0,650))+'</p>'+(saved?'<img class="scene-image" src="'+escapeHtml(saved.imageDataUrl)+'" alt="Scene image">':'<div class="thumb-placeholder">🖼</div>')+'<div class="scene-actions"><button id="sceneGenBtn'+i+'" onclick="generateSceneImage('+i+')">'+(saved?'Regenerate image':'Generate scene image')+'</button>'+(voice?'<button onclick="speakScene('+i+')">🔊 Play narration</button>':'')+'</div><div class="character-status" id="sceneStatus'+i+'">'+(saved?'Image saved on this device.':'Ready to generate.')+'</div></div>'}).join('');
+ updateVideoAvailability();
 }
+async function generateSceneImage(i){
+ const item=getSceneEntries()[i];if(!item)return;const vm=item.text.match(/Visual:\\s*([^\\n]*)/i),visual=vm?vm[1]:item.text;
+ const btn=document.getElementById('sceneGenBtn'+i),status=document.getElementById('sceneStatus'+i);btn.disabled=true;status.textContent='Generating with Cloudflare FLUX...';
+ try{const r=await fetch('/api/generate-scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visual,characters:(lastStorySections.characters||'').slice(0,900),style:document.getElementById('visualStyleSelect')?.value||'Roblox 3D',sceneNumber:i+1})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Scene image generation failed.');
+ const entry={sceneKey:item.key,sceneNumber:i+1,imageDataUrl:d.imageDataUrl,visual,createdAt:Date.now()};savedSceneImages=savedSceneImages.filter(x=>x.sceneKey!==item.key);savedSceneImages.unshift(entry);savedSceneImages=savedSceneImages.slice(0,4);if(!saveSceneImages())throw new Error('Browser storage is full. Download your images before saving more.');
+ renderScenesTab();renderImageLibrary();
+ }catch(e){status.textContent=e.message||'Scene generation failed.';btn.disabled=false}
+}
+function speakScene(i){
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){document.getElementById('videoStatus').textContent='Speech playback is not supported in this browser.';return}
+ const item=getSceneEntries()[i];if(!item)return;const m=item.text.match(/Voiceover:\\s*([^\\n]*)/i);if(!m||!m[1])return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(m[1]);u.lang=document.getElementById('languageSelect')?.value==='English'?'en-IN':'hi-IN';speechSynthesis.speak(u)
+}
+function renderImageLibrary(){
+ const el=document.getElementById('imageLibrary');if(!el)return;const chars=Array.isArray(savedCharacters)?savedCharacters:[],scenes=Array.isArray(savedSceneImages)?savedSceneImages:[];
+ const all=[...chars.map(x=>({...x,kind:'Character'})),...scenes.map(x=>({...x,name:'Scene '+x.sceneNumber,appearance:x.visual,kind:'Scene'}))];
+ if(!all.length){el.className='empty-state';el.textContent='No saved images yet. Generate a character or scene image first.';return}
+ el.className='';el.innerHTML=all.map(x=>'<div class="saved-character"><img class="library-image" src="'+escapeHtml(x.imageDataUrl)+'" alt="'+escapeHtml(x.name)+'"><div class="saved-character-info"><div class="saved-character-name">'+escapeHtml(x.name)+' · '+x.kind+'</div><div class="saved-character-desc">'+escapeHtml((x.appearance||x.visual||'').slice(0,180))+'</div><a style="display:inline-block;margin-top:8px;color:var(--purple)" download="'+escapeHtml((x.name||'darkverse-image').replace(/[^a-z0-9]+/gi,'-'))+'.png" href="'+escapeHtml(x.imageDataUrl)+'">Download PNG</a></div></div>').join('')
+}
+function updateVideoAvailability(){const b=document.getElementById('exportVideoBtn');if(b)b.disabled=!savedSceneImages.length}
+async function exportStoryboardVideo(){
+ const status=document.getElementById('videoStatus'),progress=document.getElementById('videoProgress'),link=document.getElementById('videoDownload'),btn=document.getElementById('exportVideoBtn');
+ const entries=getSceneEntries().map(x=>savedSceneImages.find(y=>y.sceneKey===x.key)).filter(Boolean);
+ if(!entries.length){status.textContent='Generate at least one scene image first.';return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='WebM export is not supported in this browser. Try current Chrome.';return}
+ const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const ctx=canvas.getContext('2d'),stream=canvas.captureStream(24);
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){status.textContent='WebM recording is not supported.';stream.getTracks().forEach(t=>t.stop());return}
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2200000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const stopped=new Promise(resolve=>rec.onstop=resolve),seconds=Math.max(2,Math.min(5,+document.getElementById('videoSeconds').value||3));
+ btn.disabled=true;link.style.display='none';progress.style.width='0%';status.textContent='Rendering. Keep this page open until export finishes.';rec.start();
+ try{for(let i=0;i<entries.length;i++){const img=new Image();img.src=entries[i].imageDataUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load a saved scene image.'))});
+ const scale=Math.max(canvas.width/img.width,canvas.height/img.height),w=img.width*scale,h=img.height*scale;ctx.fillStyle='#090611';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,canvas.height-100,canvas.width,100);ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';ctx.fillText('DARKVERSE  •  SCENE '+(i+1),28,canvas.height-48);progress.style.width=Math.round((i+1)/entries.length*100)+'%';status.textContent='Rendering scene '+(i+1)+' of '+entries.length;await new Promise(ok=>setTimeout(ok,seconds*1000))}
+ rec.stop();await stopped;const blob=new Blob(chunks,{type:mime}),objectUrl=URL.createObjectURL(blob);link.href=objectUrl;link.download='darkverse-storyboard-'+Date.now()+'.webm';link.style.display='inline-block';status.textContent='Storyboard video exported. Silent visual draft only; narration playback is preview-only and is not embedded.'
+ }catch(e){if(rec.state!=='inactive')rec.stop();await stopped;status.textContent=e.message||'Video export failed.'}finally{stream.getTracks().forEach(t=>t.stop());btn.disabled=false}
+}
+
 </script>
 </body>
 </html>
