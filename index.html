@@ -87,7 +87,7 @@ button.main:disabled{opacity:.5;}
 
   <div class="card">
     <h2>Stage 1–2 · Story &amp; Script <span class="badge on" style="margin-left:6px;">Connected</span></h2>
-    <p class="note">This stage asks Claude directly from the page — no paid API key. What appears below is a real generation, not a placeholder.</p>
+    <p class="note">This stage calls a free Groq-powered generator through a secure server function — no paid API key, and the key never reaches the browser. What appears below is a real generation, not a placeholder.</p>
     <button class="main" id="genBtn" onclick="generateStory()">✍ Generate story + script</button>
     <div class="preview" id="storyOut" style="margin-top:10px;">Press Generate to get an original Hindi suspense/horror/mystery story with a 45–60s script.</div>
   </div>
@@ -141,30 +141,24 @@ function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-let sampleFn = null;
-(async () => {
-  try{ sampleFn = await claude.use('sample'); }catch(e){ sampleFn = null; }
-})();
-
 async function generateStory(){
   const btn=document.getElementById('genBtn');
   const out=document.getElementById('storyOut');
-  if(!sampleFn){
-    out.textContent = "This stage isn't available in this viewer right now — try reopening the page.";
-    return;
-  }
   btn.disabled=true;
   out.textContent = "Generating...";
-  const prompt = "Write an ORIGINAL Hindi suspense/horror/mystery micro-story for a 45-60 second YouTube Short. "
-    + "Give: 1) a short title in Hindi, 2) a one-line strong hook (first 3 seconds), 3) the full script in Hindi (natural spoken style, teenage narrator voice), "
-    + "4) a punchy ending line. Keep total spoken length to 45-60 seconds (about 110-150 Hindi words). Output plain text, no markdown, no headings.";
   try{
-    const res = await sampleFn(prompt, {modelTier:'default'});
-    out.textContent = res.text;
-    history.push({status:'Script generated', mode:'real', time:Date.now(), text:res.text});
+    const resp = await fetch('/api/generate-story', { method: 'POST' });
+    const data = await resp.json().catch(()=>({}));
+    if(!resp.ok){
+      out.textContent = data.error || "Couldn't generate right now. Try again.";
+      btn.disabled=false;
+      return;
+    }
+    out.textContent = data.text;
+    history.push({status:'Script generated', mode:'real', time:Date.now(), text:data.text});
     saveHistory(); renderHistory();
   }catch(err){
-    out.textContent = "Couldn't generate right now (" + (err.message||err.code||'error') + "). Try again.";
+    out.textContent = "Couldn't generate right now (network error). Try again.";
   }
   btn.disabled=false;
 }
