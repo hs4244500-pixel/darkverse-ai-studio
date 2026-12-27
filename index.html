@@ -141,29 +141,82 @@ function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+
 async function generateStory(){
-  const btn=document.getElementById('genBtn');
-  const out=document.getElementById('storyOut');
-  btn.disabled=true;
-  out.textContent = "Generating...";
-  try{
-    const resp = await fetch('/api/generate-story', { method: 'POST' });
-    const data = await resp.json().catch(()=>({}));
-    if(!resp.ok){
+  const btn = document.getElementById('genBtn');
+  const out = document.getElementById('storyOut');
+
+  btn.disabled = true;
+  out.textContent = "Generating your original Hindi horror story...";
+
+  const prompt = `You are a professional Hindi horror and suspense short-video script writer.
+
+Create one completely original Hindi horror and suspense story for a YouTube Short.
+
+Requirements:
+- Duration: 45 to 60 seconds.
+- Language: Natural conversational Hindi.
+- Genre: Horror, mystery and suspense.
+- Start with a powerful hook in the first 3 seconds.
+- Build suspense gradually.
+- Include a surprising twist ending.
+- Make the story cinematic and engaging.
+- Divide the story into 6 to 8 scenes.
+- Give each scene a visual description suitable for Roblox-style 3D animation.
+- Include Hindi voiceover narration for every scene.
+- Keep character appearances consistent across scenes.
+- End with a memorable chilling line.
+
+Return the result in this format:
+
+TITLE:
+STORY:
+SCENE 1:
+VISUAL:
+VOICEOVER:
+SCENE 2:
+VISUAL:
+VOICEOVER:
+Continue for all scenes.
+SFX:
+BACKGROUND MUSIC:`;
+
+  try {
+    const resp = await fetch('/api/generate-story', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await resp.json().catch(() => ({}));
+
+    if (!resp.ok) {
       out.textContent = data.error || "Couldn't generate right now. Try again.";
-      btn.disabled=false;
+      btn.disabled = false;
       return;
     }
+
     out.textContent = data.text;
-    history.push({status:'Script generated', mode:'real', time:Date.now(), text:data.text});
-    saveHistory(); renderHistory();
-  }catch(err){
+
+    history.push({
+      status: 'Script generated',
+      mode: 'real',
+      time: Date.now(),
+      text: data.text
+    });
+
+    saveHistory();
+    renderHistory();
+
+  } catch (err) {
     out.textContent = "Couldn't generate right now (network error). Try again.";
   }
-  btn.disabled=false;
+
+  btn.disabled = false;
 }
 
-let history = [];
 try{
   const raw = localStorage.getItem('darkverse_history');
   if(raw) history = JSON.parse(raw);
