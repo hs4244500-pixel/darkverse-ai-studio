@@ -82,6 +82,30 @@ select.field-input{
 }
 .field-input::placeholder{color:var(--muted);opacity:.7;}
 .field-input:focus{outline:none;border-color:var(--purple);}
+
+.story-output{margin-top:10px;}
+.copy-all-row{display:flex;justify-content:flex-end;margin-bottom:8px;}
+.copy-btn{
+  background:transparent;border:1px solid var(--border);color:var(--muted);
+  font-size:.68rem;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:inherit;
+}
+.copy-btn:hover{border-color:var(--purple);color:var(--purple);}
+.copy-btn.copied{border-color:var(--green);color:var(--green);}
+.story-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.section-head h3{margin:0;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--purple);}
+.story-card .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-bottom:8px;}
+.story-card p{margin:0;font-size:.85rem;line-height:1.55;white-space:pre-wrap;color:var(--text);}
+.char-grid{display:flex;flex-direction:column;gap:8px;}
+.char-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.char-card .char-name{font-weight:600;color:var(--text);font-size:.84rem;margin-bottom:2px;}
+.char-card .char-desc{color:var(--muted);font-size:.8rem;line-height:1.45;white-space:pre-wrap;}
+.scene-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}
+.scene-card .scene-title{font-weight:600;color:var(--purple);font-size:.82rem;}
+.scene-row{margin-bottom:6px;}
+.scene-row .label{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block;margin-bottom:2px;}
+.scene-row .value{font-size:.82rem;color:var(--text);line-height:1.45;white-space:pre-wrap;}
+.scene-duration-chip{display:inline-block;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:.68rem;color:var(--muted);margin-left:8px;}
 </style>
 </head>
 <body>
@@ -147,7 +171,7 @@ select.field-input{
 
   <button class="main" id="genBtn" onclick="generateStory()">✍ Generate AI Story + Script</button>
 
-  <div class="preview" id="storyOut" style="margin-top:10px;">
+  <div id="storyOut" style="margin-top:10px;color:var(--muted);font-size:.82rem;">
     Select a genre and press Generate to create your original AI story.
   </div>
 </div>
@@ -204,6 +228,178 @@ function escapeHtml(str){
 }
 
 
+let lastStorySections = {};
+
+function parseStory(raw){
+  const text = String(raw || '').replace(/\r\n/g, '\n');
+  const lines = text.split('\n');
+
+  const result = { title:'', genre:'', duration:'', summary:'', charactersRaw:'', characters:[], scenes:[], sfx:'', music:'', ending:'' };
+  const TOP = { 'TITLE':'title','GENRE':'genre','DURATION':'duration','STORY SUMMARY':'summary','STORY':'summary','CHARACTER DETAILS':'charactersRaw','SFX':'sfx','BACKGROUND MUSIC':'music','FINAL ENDING':'ending' };
+  const SUB = { 'VISUAL':'visual','VOICEOVER':'voiceover','DIALOGUE':'dialogue','SCENE DURATION':'duration' };
+
+  let mode = null, topKey = null, sceneSub = null, currentScene = null, buf = [];
+
+  function flush(){
+    const content = buf.join('\n').trim();
+    buf = [];
+    if (mode === 'top' && topKey){
+      result[topKey] = (result[topKey] ? result[topKey] + '\n' : '') + content;
+      result[topKey] = result[topKey].trim();
+    } else if (mode === 'scene' && currentScene && sceneSub){
+      currentScene[sceneSub] = (currentScene[sceneSub] ? currentScene[sceneSub] + '\n' : '') + content;
+      currentScene[sceneSub] = currentScene[sceneSub].trim();
+    }
+  }
+
+  for (const line of lines){
+    const sceneHeader = line.match(/^\s*SCENE\s*(\d+)\s*:?\s*$/i);
+    const subHeader = line.match(/^\s*(VISUAL|VOICEOVER|DIALOGUE|SCENE\s*DURATION)\s*:\s*(.*)$/i);
+    const topHeader = line.match(/^\s*(TITLE|GENRE|DURATION|STORY\s*SUMMARY|STORY|CHARACTER\s*DETAILS|SFX|BACKGROUND\s*MUSIC|FINAL\s*ENDING)\s*:\s*(.*)$/i);
+
+    if (sceneHeader){
+      flush();
+      currentScene = { number: parseInt(sceneHeader[1],10), visual:'', voiceover:'', dialogue:'', duration:'' };
+      result.scenes.push(currentScene);
+      mode = 'scene'; sceneSub = null; topKey = null;
+      continue;
+    }
+    if (mode === 'scene' && subHeader){
+      flush();
+      const key = subHeader[1].toUpperCase().replace(/\s+/g,' ');
+      sceneSub = SUB[key] || null;
+      if (subHeader[2]) buf.push(subHeader[2]);
+      continue;
+    }
+    if (topHeader){
+      flush();
+      const key = topHeader[1].toUpperCase().replace(/\s+/g,' ');
+      topKey = TOP[key] || null;
+      mode = 'top'; sceneSub = null; currentScene = null;
+      if (topHeader[2]) buf.push(topHeader[2]);
+      continue;
+    }
+    buf.push(line);
+  }
+  flush();
+
+  if (result.charactersRaw){
+    const charLines = result.charactersRaw.split('\n').map(l => l.trim()).filter(Boolean);
+    let acc = null;
+    charLines.forEach(l => {
+      const bulletMatch = l.match(/^[-*•]\s*(.+)$/);
+      const content = bulletMatch ? bulletMatch[1] : l;
+      const nameMatch = content.match(/^([^:]{1,40}):\s*(.*)$/);
+      if (bulletMatch || nameMatch){
+        if (acc) result.characters.push(acc);
+        acc = nameMatch ? { name: nameMatch[1].trim(), desc: nameMatch[2].trim() } : { name:'', desc: content.trim() };
+      } else if (acc){
+        acc.desc = (acc.desc ? acc.desc + ' ' : '') + content.trim();
+      } else {
+        acc = { name:'', desc: content.trim() };
+      }
+    });
+    if (acc) result.characters.push(acc);
+  }
+
+  return result;
+}
+
+function copyToClipboard(text, btn){
+  const done = () => {
+    if (!btn) return;
+    const original = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = original; btn.classList.remove('copied'); }, 1500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>{ fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text); done();
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+function copySection(key, btn){
+  copyToClipboard(lastStorySections[key] || '', btn);
+}
+
+function renderStoryOutput(p, raw){
+  lastStorySections = { all: raw };
+
+  const hasStructure = p.title || p.summary || p.scenes.length || p.sfx || p.music || p.ending || p.characters.length;
+  if (!hasStructure){
+    lastStorySections.overview = raw;
+    return '<div class="story-output"><div class="copy-all-row"><button class="copy-btn" onclick="copySection(\'all\', this)">📋 Copy All</button></div>'
+      + '<div class="story-card"><h3>Generated Story</h3><p>' + escapeHtml(raw) + '</p></div></div>';
+  }
+
+  let html = '<div class="story-output"><div class="copy-all-row"><button class="copy-btn" onclick="copySection(\'all\', this)">📋 Copy All</button></div>';
+
+  const overviewText = [
+    p.title ? 'Title: ' + p.title : '', p.genre ? 'Genre: ' + p.genre : '',
+    p.duration ? 'Duration: ' + p.duration : '', p.summary ? '\nSummary:\n' + p.summary : ''
+  ].filter(Boolean).join('\n');
+  lastStorySections.overview = overviewText;
+
+  html += '<div class="story-card"><div class="section-head"><h3>🎬 ' + (p.title ? escapeHtml(p.title) : 'Story Overview')
+    + '</h3><button class="copy-btn" onclick="copySection(\'overview\', this)">Copy</button></div>'
+    + '<div class="meta">' + (p.genre ? '<span>🎭 ' + escapeHtml(p.genre) + '</span>' : '') + (p.duration ? '<span>⏱ ' + escapeHtml(p.duration) + '</span>' : '') + '</div>'
+    + (p.summary ? '<p>' + escapeHtml(p.summary) + '</p>' : '<p style="color:var(--muted)">Summary not provided.</p>') + '</div>';
+
+  if (p.characters.length){
+    const charText = p.characters.map(c => (c.name ? c.name + ': ' : '') + c.desc).join('\n');
+    lastStorySections.characters = charText;
+    html += '<div class="story-card"><div class="section-head"><h3>👤 Character Details</h3>'
+      + '<button class="copy-btn" onclick="copySection(\'characters\', this)">Copy</button></div><div class="char-grid">';
+    p.characters.forEach(c => {
+      html += '<div class="char-card">' + (c.name ? '<div class="char-name">' + escapeHtml(c.name) + '</div>' : '')
+        + '<div class="char-desc">' + escapeHtml(c.desc) + '</div></div>';
+    });
+    html += '</div></div>';
+  }
+
+  p.scenes.forEach((s, idx) => {
+    const sceneText = [
+      s.visual ? 'Visual: ' + s.visual : '', s.voiceover ? 'Voiceover: ' + s.voiceover : '',
+      s.dialogue ? 'Dialogue: ' + s.dialogue : '', s.duration ? 'Duration: ' + s.duration : ''
+    ].filter(Boolean).join('\n');
+    lastStorySections['scene-' + idx] = sceneText;
+    html += '<div class="scene-card"><div class="section-head"><span class="scene-title">🎞 Scene ' + s.number
+      + (s.duration ? '<span class="scene-duration-chip">' + escapeHtml(s.duration) + '</span>' : '') + '</span>'
+      + '<button class="copy-btn" onclick="copySection(\'scene-' + idx + '\', this)">Copy</button></div>'
+      + (s.visual ? '<div class="scene-row"><span class="label">Visual</span><span class="value">' + escapeHtml(s.visual) + '</span></div>' : '')
+      + (s.voiceover ? '<div class="scene-row"><span class="label">Voiceover</span><span class="value">' + escapeHtml(s.voiceover) + '</span></div>' : '')
+      + (s.dialogue ? '<div class="scene-row"><span class="label">Dialogue</span><span class="value">' + escapeHtml(s.dialogue) + '</span></div>' : '')
+      + '</div>';
+  });
+  if (!p.scenes.length){
+    html += '<p class="note">Scene breakdown wasn\'t returned for this story.</p>';
+  }
+
+  if (p.sfx){
+    lastStorySections.sfx = p.sfx;
+    html += '<div class="story-card"><div class="section-head"><h3>🔊 SFX</h3><button class="copy-btn" onclick="copySection(\'sfx\', this)">Copy</button></div><p>' + escapeHtml(p.sfx) + '</p></div>';
+  }
+  if (p.music){
+    lastStorySections.music = p.music;
+    html += '<div class="story-card"><div class="section-head"><h3>🎵 Background Music</h3><button class="copy-btn" onclick="copySection(\'music\', this)">Copy</button></div><p>' + escapeHtml(p.music) + '</p></div>';
+  }
+  if (p.ending){
+    lastStorySections.ending = p.ending;
+    html += '<div class="story-card"><div class="section-head"><h3>🏁 Final Ending</h3><button class="copy-btn" onclick="copySection(\'ending\', this)">Copy</button></div><p>' + escapeHtml(p.ending) + '</p></div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
 async function generateStory(){
   const btn = document.getElementById('genBtn');
   const out = document.getElementById('storyOut');
@@ -246,7 +442,7 @@ REQUIREMENTS:
 - Keep character faces, clothing and appearances consistent.
 - Make dialogues natural and suitable for YouTube Shorts.
 
-RETURN FORMAT:
+RETURN FORMAT (follow these exact labels, one per line):
 
 TITLE:
 
@@ -254,19 +450,24 @@ GENRE:
 
 DURATION:
 
-STORY:
+STORY SUMMARY:
 
 CHARACTER DETAILS:
+- Name: one or two lines on appearance, personality and role (one line per character, starting with "- ")
 
 SCENE 1:
 VISUAL:
 VOICEOVER:
+DIALOGUE:
+SCENE DURATION:
 
 SCENE 2:
 VISUAL:
 VOICEOVER:
+DIALOGUE:
+SCENE DURATION:
 
-Continue for all scenes.
+Continue for all scenes. If a scene has no spoken dialogue, write "None" under DIALOGUE.
 
 SFX:
 
@@ -291,7 +492,12 @@ FINAL ENDING:
       return;
     }
 
-    out.textContent = data.text || "No story returned.";
+    const raw = data.text || "";
+    if (!raw) {
+      out.textContent = "No story returned.";
+    } else {
+      out.innerHTML = renderStoryOutput(parseStory(raw), raw);
+    }
 
     episodeHistory.push({
       status: 'Script generated',
