@@ -142,7 +142,7 @@ select.field-input{
 <div class="wrap">
   <header>
     <h1>DARKVERSE AI STUDIO</h1>
-    <p>Hindi horror · suspense · mystery Shorts — automated pipeline</p>
+    <p>AI-powered stories · characters · scenes · storyboard studio</p>
   </header>
 
   <div class="tabbar">
@@ -480,7 +480,7 @@ async function generateStory(){
   const out = document.getElementById('storyOut');
 
   btn.disabled = true;
-  out.textContent = "Generating your original Hindi horror story...";
+  out.textContent = "Generating your original " + document.getElementById("genreSelect").value + " story...";
 
 const genre = document.getElementById('genreSelect').value;
   const topic = document.getElementById('topicInput').value.trim();
