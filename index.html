@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>DARKVERSE AI STUDIO</title>
-<meta name="claude:search" content="DARKVERSE AI STUDIO is a dark cinematic dashboard prototype for an automated Hindi horror/suspense YouTube Shorts pipeline. It shows 13 production stages (story, script, scenes, character sheet, voice, visuals, assembly, preview) each honestly flagged Connected or Not Connected, a CREATE VIDEO button with a Demo Mode that walks through the stages with placeholder text, Approve/Reject buttons, and a saved episode history. Resembles a game-dev build pipeline or render-farm status board.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -70,6 +69,19 @@ button.main:disabled{opacity:.5;}
 .history li{list-style:none;font-size:.78rem;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border);}
 .history li b{color:var(--text);}
 .note{font-size:.74rem;color:var(--muted);line-height:1.4;}
+.field-label{display:block;font-size:.78rem;color:var(--muted);margin:10px 0 4px;}
+.field-input{
+  width:100%;padding:12px;margin:0 0 4px;border-radius:8px;
+  background:var(--panel2);border:1px solid var(--border);color:var(--text);
+  font-size:.88rem;font-family:inherit;appearance:none;-webkit-appearance:none;
+}
+select.field-input{
+  background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%;
+  background-size: 5px 5px, 5px 5px; background-repeat:no-repeat;
+}
+.field-input::placeholder{color:var(--muted);opacity:.7;}
+.field-input:focus{outline:none;border-color:var(--purple);}
 </style>
 </head>
 <body>
@@ -92,8 +104,8 @@ button.main:disabled{opacity:.5;}
   <p class="note">Choose your story genre and generate an original AI-powered short-video script.</p>
 
 
-<label for="genreSelect">Choose Story Genre</label>
-<select id="genreSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+<label for="genreSelect" class="field-label">Choose Story Genre</label>
+<select id="genreSelect" class="field-input">
   <option value="Horror">👻 Horror</option>
   <option value="Mystery">🔍 Mystery</option>
   <option value="Sci-Fi">🚀 Science Fiction</option>
@@ -106,26 +118,26 @@ button.main:disabled{opacity:.5;}
   <option value="Fantasy">🐉 Fantasy</option>
 </select>
 
-<label for="topicInput">Your Story Topic (Optional)</label>
-<input id="topicInput" type="text" placeholder="Apni story ka idea likho..." style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+<label for="topicInput" class="field-label">Your Story Topic (Optional)</label>
+<input id="topicInput" type="text" class="field-input" placeholder="Apni story ka idea likho..." maxlength="200">
 
-<label for="durationSelect">Video Duration</label>
-<select id="durationSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+<label for="durationSelect" class="field-label">Video Duration</label>
+<select id="durationSelect" class="field-input">
   <option value="30">30 Seconds</option>
   <option value="45">45 Seconds</option>
   <option value="60" selected>60 Seconds</option>
   <option value="90">90 Seconds</option>
 </select>
 
-<label for="languageSelect">Story Language</label>
-<select id="languageSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+<label for="languageSelect" class="field-label">Story Language</label>
+<select id="languageSelect" class="field-input">
   <option value="Hindi" selected>Hindi</option>
   <option value="English">English</option>
   <option value="Hinglish">Hinglish</option>
 </select>
 
-<label for="visualStyleSelect">Visual Style</label>
-<select id="visualStyleSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+<label for="visualStyleSelect" class="field-label">Visual Style</label>
+<select id="visualStyleSelect" class="field-input">
   <option value="Roblox 3D" selected>🎮 Roblox 3D</option>
   <option value="Anime">🌸 Anime</option>
   <option value="Cartoon 3D">🎨 Cartoon 3D</option>
@@ -167,7 +179,7 @@ const STEPS = [
  "Roblox 3D / cinematic visuals","Hindi teen voiceover (TTS)","Scene–narration sync",
  "SFX + music + Hindi captions","Video assembly (9:16, 1080x1920)","Final preview render"
 ];
-const CONNECTED = [0,1]; // story generator + script writer are wired to Claude via 'sample'
+const CONNECTED = [0,1]; // story generator + script writer are wired to a real backend (Groq, via /api/generate-story)
 let demo = true;
 let episodeHistory = [];
 
@@ -178,8 +190,8 @@ function toggleDemo(){
 function renderSteps(active=-1, states=[]){
   const el=document.getElementById('steps'); el.innerHTML='';
   STEPS.forEach((s,i)=>{
-    let st = states[i];
-    if(!st){ st = CONNECTED.includes(i) ? 'conn' : (i===active?'run':'off'); }
+    let st = CONNECTED.includes(i) ? 'conn' : states[i];
+    if(!st){ st = (i===active?'run':'off'); }
     const label = st==='run' ? 'Running (demo)' : st==='on' ? 'Done (demo)' : st==='conn' ? 'Connected' : 'Not Connected';
     const cls = st==='run'?'run':(st==='on'||st==='conn')?'on':'off';
     el.innerHTML += `<div class="step"><span class="name"><span class="dot"></span>${s}</span><span class="badge ${cls}">${label}</span></div>`;
