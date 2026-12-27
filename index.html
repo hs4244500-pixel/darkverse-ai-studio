@@ -219,7 +219,10 @@ BACKGROUND MUSIC:`;
 
 try{
   const raw = localStorage.getItem('darkverse_history');
-  if(raw) history = JSON.parse(raw);
+  if(raw) {
+  const saved = JSON.parse(raw);
+  history = Array.isArray(saved) ? saved : [];
+}
 }catch(e){ history = []; }
 function saveHistory(){
   try{ localStorage.setItem('darkverse_history', JSON.stringify(history)); }catch(e){}
