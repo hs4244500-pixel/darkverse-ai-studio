@@ -199,7 +199,8 @@ async function generateStory(){
   btn.disabled = true;
   out.textContent = "Generating your original Hindi horror story...";
 
- const topic = document.getElementById('topicInput').value.trim();
+const genre = document.getElementById('genreSelect').value;
+  const topic = document.getElementById('topicInput').value.trim();
 const duration = document.getElementById('durationSelect').value;
 const language = document.getElementById('languageSelect').value;
 const visualStyle = document.getElementById('visualStyleSelect').value;
