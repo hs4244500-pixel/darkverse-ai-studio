@@ -69,7 +69,7 @@ export default async function handler(req, res) {
     }
 
     return res.status(200).json({
-      imageDataUrl: "data:image/jpeg;base64," + image,
+      imageDataUrl: "data:image/png;base64," + image,
       model: "@cf/black-forest-labs/flux-1-schnell"
     });
   } catch (error) {
