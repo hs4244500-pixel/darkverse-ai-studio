@@ -85,12 +85,32 @@ button.main:disabled{opacity:.5;}
     <p class="note">Nothing here is faked. Story + Script (stages 1–2) are now wired to a real generator below. Everything else stays marked <b>Not Connected</b> until it's actually built — visuals, voice and assembly are next.</p>
   </div>
 
-  <div class="card">
-    <h2>Stage 1–2 · Story &amp; Script <span class="badge on" style="margin-left:6px;">Connected</span></h2>
-    <p class="note">This stage calls a free Groq-powered generator through a secure server function — no paid API key, and the key never reaches the browser. What appears below is a real generation, not a placeholder.</p>
-    <button class="main" id="genBtn" onclick="generateStory()">✍ Generate story + script</button>
-    <div class="preview" id="storyOut" style="margin-top:10px;">Press Generate to get an original Hindi suspense/horror/mystery story with a 45–60s script.</div>
+ 
+<div class="card">
+  <h2>Stage 1–2 · AI Story & Script <span class="badge on" style="margin-left:6px;">Connected</span></h2>
+
+  <p class="note">Choose your story genre and generate an original AI-powered short-video script.</p>
+
+  <label for="genreSelect">Choose Story Genre</label>
+  <select id="genreSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+    <option value="Horror">👻 Horror</option>
+    <option value="Mystery">🔍 Mystery</option>
+    <option value="Sci-Fi">🚀 Science Fiction</option>
+    <option value="Comedy">😂 Comedy</option>
+    <option value="Romance">❤️ Romance</option>
+    <option value="Action & Adventure">⚔️ Action & Adventure</option>
+    <option value="Motivational">💡 Motivational</option>
+    <option value="Educational">📚 Educational</option>
+    <option value="Crime & Thriller">🕵️ Crime & Thriller</option>
+    <option value="Fantasy">🐉 Fantasy</option>
+  </select>
+
+  <button class="main" id="genBtn" onclick="generateStory()">✍ Generate AI Story + Script</button>
+
+  <div class="preview" id="storyOut" style="margin-top:10px;">
+    Select a genre and press Generate to create your original AI story.
   </div>
+</div>
 
   <div class="card">
     <div class="toggle-row">
@@ -151,140 +171,48 @@ async function generateStory(){
   btn.disabled = true;
   out.textContent = "Generating your original Hindi horror story...";
 
-  const prompt = `You are a professional Hindi horror and suspense short-video script writer.
+ const genre = document.getElementById('genreSelect').value;
 
-Create one completely original Hindi horror and suspense story for a YouTube Short.
+const prompt = `You are a professional AI short-video story and script writer.
 
-Requirements:
+Create one completely original ${genre} story for a YouTube Short.
+
+REQUIREMENTS:
+- Selected genre: ${genre}
 - Duration: 45 to 60 seconds.
-- Language: Natural conversational Hindi.
-- Genre: Horror, mystery and suspense.
+- Language: Natural conversational Hindi in Devanagari.
+- Keep the story focused on the selected genre.
+- Do not force horror elements into other genres.
 - Start with a powerful hook in the first 3 seconds.
-- Build suspense gradually.
-- Include a surprising twist ending.
-- Make the story cinematic and engaging.
+- Make the story cinematic, engaging and entertaining.
+- Include an interesting and satisfying ending.
 - Divide the story into 6 to 8 scenes.
-- Give each scene a visual description suitable for Roblox-style 3D animation.
+- Give every scene a detailed visual description suitable for Roblox-style 3D animation.
 - Include Hindi voiceover narration for every scene.
-- Keep character appearances consistent across scenes.
-- End with a memorable chilling line.
+- Maintain consistent character appearance across all scenes.
+- Make dialogue natural and suitable for short videos.
 
-Return the result in this format:
+RETURN FORMAT:
 
 TITLE:
+
+GENRE:
+
 STORY:
+
 SCENE 1:
 VISUAL:
 VOICEOVER:
+
 SCENE 2:
 VISUAL:
 VOICEOVER:
+
 Continue for all scenes.
+
 SFX:
-BACKGROUND MUSIC:`;
 
-  try {
-    const resp = await fetch('/api/generate-story', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ prompt })
-    });
+BACKGROUND MUSIC:
 
-    const data = await resp.json().catch(() => ({}));
-
-    if (!resp.ok) {
-      out.textContent = data.error || "Couldn't generate right now. Try again.";
-      btn.disabled = false;
-      return;
-    }
-
-    out.textContent = data.text;
-
-  episodeHistory.push({
-      status: 'Script generated',
-      mode: 'real',
-      time: Date.now(),
-      text: data.text
-    });
-
-    saveHistory();
-    renderHistory();
-
-  } catch (err) {
-    out.textContent = "Couldn't generate right now (network error). Try again.";
-  }
-
-  btn.disabled = false;
-}
-
-try{
-  const raw = localStorage.getItem('darkverse_history');
-  if(raw) {
-  const saved = JSON.parse(raw);
-  episodeHistory = Array.isArray(saved) ? saved : [];
-}
-}catch(e){ episodeHistory = []; }
-function saveHistory(){
- try{ localStorage.setItem('darkverse_history', JSON.stringify(episodeHistory)); }catch(e){}
-}
-function renderHistory(){
-  const el=document.getElementById('history');
-  if(!episodeHistory.length){ el.innerHTML='<li>No episodes yet.</li>'; return; }
-  el.innerHTML = episodeHistory.slice().reverse().map(h=>{
-    const snippet = h.text ? '<br><span style="opacity:.8">'+escapeHtml(h.text.slice(0,80))+'…</span>' : '';
-    return `<li><b>${h.status}</b> — ${h.mode} run · ${new Date(h.time).toLocaleString()}${snippet}</li>`;
-  }).join('');
-}
-renderHistory();
-
-let running=false;
-function createVideo(){
-  if(running) return;
-  if(!demo){
-    document.getElementById('preview').textContent =
-      "Demo Mode is off, and no real generators are connected yet — there's nothing to run. Turn Demo Mode back on to see the pipeline move, or connect a real stage first.";
-    return;
-  }
-  running=true;
-  document.getElementById('createBtn').disabled=true;
-  document.getElementById('approveBtn').disabled=true;
-  document.getElementById('rejectBtn').disabled=true;
-  let states = STEPS.map(()=> 'off');
-  let i=0;
-  const bar=document.getElementById('bar');
-  const preview=document.getElementById('preview');
-  preview.textContent = "Running demo walkthrough...";
-  const tick=()=>{
-    if(i>0) states[i-1]='on';
-    if(i<STEPS.length){
-      states[i]='run';
-      renderSteps(i,states);
-      bar.style.width = Math.round(((i+1)/STEPS.length)*100)+'%';
-      i++;
-      setTimeout(tick, 350);
-    } else {
-      renderSteps(-1,states);
-      preview.textContent =
-        "[DEMO PLACEHOLDER — not AI generated]\n\nTitle: \u0905\u0927\u0942\u0930\u0940 \u0917\u0932\u0940 (The Dark Alley)\nHook: \u0930\u093e\u0924 \u0915\u0947 12 \u092c\u091c\u0947, \u0909\u0938 \u0917\u0932\u0940 \u092e\u0947\u0902 \u0915\u0941\u091b \u0920\u0939\u0930\u093e...\n(Real script/visual/voice will appear here once those stages are connected.)";
-      document.getElementById('createBtn').disabled=false;
-      document.getElementById('approveBtn').disabled=false;
-      document.getElementById('rejectBtn').disabled=false;
-      running=false;
-    }
-  };
-  tick();
-}
-function decide(status){
- episodeHistory.push({status, mode:'demo', time:Date.now()});
-  saveHistory(); renderHistory();
-  document.getElementById('preview').textContent = status + ". Press CREATE VIDEO to start a new episode.";
-  document.getElementById('approveBtn').disabled=true;
-  document.getElementById('rejectBtn').disabled=true;
-  document.getElementById('bar').style.width='0%';
-  renderSteps();
-}
-</script>
-</body>
-</html>
+FINAL ENDING:
+`;
