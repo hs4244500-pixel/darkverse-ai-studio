@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DARKVERSE AI STUDIO</title>
+<meta name="claude:search" content="DARKVERSE AI STUDIO is a dark cinematic dashboard prototype for an automated Hindi horror/suspense YouTube Shorts pipeline. It shows 13 production stages (story, script, scenes, character sheet, voice, visuals, assembly, preview) each honestly flagged Connected or Not Connected, a CREATE VIDEO button with a Demo Mode that walks through the stages with placeholder text, Approve/Reject buttons, and a saved episode history. Resembles a game-dev build pipeline or render-farm status board.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#0a0710; --panel:#150f22; --panel2:#1d1530; --border:#33234a;
+  --text:#f1ebfa; --muted:#a393c2; --purple:#9b5cf6; --purple2:#6b2fd6;
+  --red:#ff3860; --green:#2ecc71; --amber:#f5a623;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){ :root:not([data-theme="light"]){ } }
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  background-image:radial-gradient(circle at 50% 0%, #2a1240 0%, #0a0710 60%);
+}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 60px;}
+header{text-align:center;margin-bottom:18px;}
+header h1{
+  font-size:1.5rem;margin:0;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--red),var(--purple));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+header p{color:var(--muted);font-size:.8rem;margin:4px 0 0;}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;
+  padding:14px;margin-bottom:14px;
+}
+.card h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);margin:0 0 10px;}
+.step{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 10px;border-radius:10px;background:var(--panel2);margin-bottom:6px;font-size:.82rem;
+}
+.step .name{display:flex;gap:8px;align-items:center;}
+.badge{font-size:.65rem;padding:3px 8px;border-radius:999px;white-space:nowrap;font-weight:600;}
+.badge.off{background:#3a2436;color:var(--red);}
+.badge.run{background:#3a2e12;color:var(--amber);}
+.badge.on{background:#123a22;color:var(--green);}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex:0 0 auto;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;margin-bottom:10px;}
+.switch{position:relative;width:42px;height:24px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;cursor:pointer;}
+.switch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s;}
+.switch.on{background:#2a1a4a;}
+.switch.on .knob{left:20px;background:var(--purple);}
+button.main{
+  width:100%;padding:16px;border:none;border-radius:14px;font-size:1rem;font-weight:700;
+  background:linear-gradient(90deg,var(--purple2),var(--red));color:#fff;letter-spacing:.5px;
+  box-shadow:0 6px 20px -6px rgba(155,92,246,.6);
+}
+button.main:disabled{opacity:.5;}
+.progress{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:12px 0;}
+.progress>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--purple),var(--red));transition:width .25s;}
+.preview{
+  border:1px dashed var(--border);border-radius:12px;min-height:120px;
+  display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);
+  font-size:.82rem;padding:14px;white-space:pre-wrap;
+}
+.btnrow{display:flex;gap:10px;margin-top:12px;}
+.btnrow button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:600;}
+.btnrow button.approve{border-color:var(--green);color:var(--green);}
+.btnrow button.reject{border-color:var(--red);color:var(--red);}
+.btnrow button:disabled{opacity:.35;}
+.history li{list-style:none;font-size:.78rem;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border);}
+.history li b{color:var(--text);}
+.note{font-size:.74rem;color:var(--muted);line-height:1.4;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>DARKVERSE AI STUDIO</h1>
+    <p>Hindi horror · suspense · mystery Shorts — automated pipeline</p>
+  </header>
+
+  <div class="card">
+    <h2>Pipeline status</h2>
+    <div id="steps"></div>
+    <p class="note">Nothing here is faked. Story + Script (stages 1–2) are now wired to a real generator below. Everything else stays marked <b>Not Connected</b> until it's actually built — visuals, voice and assembly are next.</p>
+  </div>
+
+  <div class="card">
+    <h2>Stage 1–2 · Story &amp; Script <span class="badge on" style="margin-left:6px;">Connected</span></h2>
+    <p class="note">This stage asks Claude directly from the page — no paid API key. What appears below is a real generation, not a placeholder.</p>
+    <button class="main" id="genBtn" onclick="generateStory()">✍ Generate story + script</button>
+    <div class="preview" id="storyOut" style="margin-top:10px;">Press Generate to get an original Hindi suspense/horror/mystery story with a 45–60s script.</div>
+  </div>
+
+  <div class="card">
+    <div class="toggle-row">
+      <span>Demo Mode (walks the pipeline with placeholder text, clearly labeled)</span>
+      <div class="switch on" id="demoSwitch" onclick="toggleDemo()"><div class="knob"></div></div>
+    </div>
+    <button class="main" id="createBtn" onclick="createVideo()">▶ CREATE VIDEO</button>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="preview" id="preview">Press CREATE VIDEO to run the pipeline.</div>
+    <div class="btnrow">
+      <button class="approve" id="approveBtn" disabled onclick="decide('Approved')">✓ APPROVE</button>
+      <button class="reject" id="rejectBtn" disabled onclick="decide('Rejected')">✗ REJECT</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Episode history</h2>
+    <ul class="history" id="history"></ul>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+ "Hindi story generator","Script writer (45–60s hooks)","Scene splitter",
+ "Character reference sheets","Character identity lock","Outfit/environment automation",
+ "Roblox 3D / cinematic visuals","Hindi teen voiceover (TTS)","Scene–narration sync",
+ "SFX + music + Hindi captions","Video assembly (9:16, 1080x1920)","Final preview render"
+];
+const CONNECTED = [0,1]; // story generator + script writer are wired to Claude via 'sample'
+let demo = true;
+function toggleDemo(){
+  demo=!demo;
+  document.getElementById('demoSwitch').classList.toggle('on',demo);
+}
+function renderSteps(active=-1, states=[]){
+  const el=document.getElementById('steps'); el.innerHTML='';
+  STEPS.forEach((s,i)=>{
+    let st = states[i];
+    if(!st){ st = CONNECTED.includes(i) ? 'conn' : (i===active?'run':'off'); }
+    const label = st==='run' ? 'Running (demo)' : st==='on' ? 'Done (demo)' : st==='conn' ? 'Connected' : 'Not Connected';
+    const cls = st==='run'?'run':(st==='on'||st==='conn')?'on':'off';
+    el.innerHTML += `<div class="step"><span class="name"><span class="dot"></span>${s}</span><span class="badge ${cls}">${label}</span></div>`;
+  });
+}
+renderSteps();
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let sampleFn = null;
+(async () => {
+  try{ sampleFn = await claude.use('sample'); }catch(e){ sampleFn = null; }
+})();
+
+async function generateStory(){
+  const btn=document.getElementById('genBtn');
+  const out=document.getElementById('storyOut');
+  if(!sampleFn){
+    out.textContent = "This stage isn't available in this viewer right now — try reopening the page.";
+    return;
+  }
+  btn.disabled=true;
+  out.textContent = "Generating...";
+  const prompt = "Write an ORIGINAL Hindi suspense/horror/mystery micro-story for a 45-60 second YouTube Short. "
+    + "Give: 1) a short title in Hindi, 2) a one-line strong hook (first 3 seconds), 3) the full script in Hindi (natural spoken style, teenage narrator voice), "
+    + "4) a punchy ending line. Keep total spoken length to 45-60 seconds (about 110-150 Hindi words). Output plain text, no markdown, no headings.";
+  try{
+    const res = await sampleFn(prompt, {modelTier:'default'});
+    out.textContent = res.text;
+    history.push({status:'Script generated', mode:'real', time:Date.now(), text:res.text});
+    saveHistory(); renderHistory();
+  }catch(err){
+    out.textContent = "Couldn't generate right now (" + (err.message||err.code||'error') + "). Try again.";
+  }
+  btn.disabled=false;
+}
+
+let history = [];
+try{
+  const raw = localStorage.getItem('darkverse_history');
+  if(raw) history = JSON.parse(raw);
+}catch(e){ history = []; }
+function saveHistory(){
+  try{ localStorage.setItem('darkverse_history', JSON.stringify(history)); }catch(e){}
+}
+function renderHistory(){
+  const el=document.getElementById('history');
+  if(!history.length){ el.innerHTML='<li>No episodes yet.</li>'; return; }
+  el.innerHTML = history.slice().reverse().map(h=>{
+    const snippet = h.text ? '<br><span style="opacity:.8">'+escapeHtml(h.text.slice(0,80))+'…</span>' : '';
+    return `<li><b>${h.status}</b> — ${h.mode} run · ${new Date(h.time).toLocaleString()}${snippet}</li>`;
+  }).join('');
+}
+renderHistory();
+
+let running=false;
+function createVideo(){
+  if(running) return;
+  if(!demo){
+    document.getElementById('preview').textContent =
+      "Demo Mode is off, and no real generators are connected yet — there's nothing to run. Turn Demo Mode back on to see the pipeline move, or connect a real stage first.";
+    return;
+  }
+  running=true;
+  document.getElementById('createBtn').disabled=true;
+  document.getElementById('approveBtn').disabled=true;
+  document.getElementById('rejectBtn').disabled=true;
+  let states = STEPS.map(()=> 'off');
+  let i=0;
+  const bar=document.getElementById('bar');
+  const preview=document.getElementById('preview');
+  preview.textContent = "Running demo walkthrough...";
+  const tick=()=>{
+    if(i>0) states[i-1]='on';
+    if(i<STEPS.length){
+      states[i]='run';
+      renderSteps(i,states);
+      bar.style.width = Math.round(((i+1)/STEPS.length)*100)+'%';
+      i++;
+      setTimeout(tick, 350);
+    } else {
+      renderSteps(-1,states);
+      preview.textContent =
+        "[DEMO PLACEHOLDER — not AI generated]\n\nTitle: \u0905\u0927\u0942\u0930\u0940 \u0917\u0932\u0940 (The Dark Alley)\nHook: \u0930\u093e\u0924 \u0915\u0947 12 \u092c\u091c\u0947, \u0909\u0938 \u0917\u0932\u0940 \u092e\u0947\u0902 \u0915\u0941\u091b \u0920\u0939\u0930\u093e...\n(Real script/visual/voice will appear here once those stages are connected.)";
+      document.getElementById('createBtn').disabled=false;
+      document.getElementById('approveBtn').disabled=false;
+      document.getElementById('rejectBtn').disabled=false;
+      running=false;
+    }
+  };
+  tick();
+}
+function decide(status){
+  history.push({status, mode:'demo', time:Date.now()});
+  saveHistory(); renderHistory();
+  document.getElementById('preview').textContent = status + ". Press CREATE VIDEO to start a new episode.";
+  document.getElementById('approveBtn').disabled=true;
+  document.getElementById('rejectBtn').disabled=true;
+  document.getElementById('bar').style.width='0%';
+  renderSteps();
+}
+</script>
+</body>
+</html>
