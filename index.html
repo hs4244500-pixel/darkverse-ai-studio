@@ -106,6 +106,24 @@ select.field-input{
 .scene-row .label{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block;margin-bottom:2px;}
 .scene-row .value{font-size:.82rem;color:var(--text);line-height:1.45;white-space:pre-wrap;}
 .scene-duration-chip{display:inline-block;background:var(--panel2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:.68rem;color:var(--muted);margin-left:8px;}
+
+.tabbar{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;-webkit-overflow-scrolling:touch;}
+.tabbar::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:0 0 auto;background:var(--panel);border:1px solid var(--border);color:var(--muted);
+  font-family:inherit;font-size:.78rem;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;
+}
+.tab-btn.active{background:linear-gradient(90deg,var(--purple2),var(--red));color:#fff;border-color:transparent;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.soon-badge{display:inline-block;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:.66rem;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;}
+.empty-state{text-align:center;color:var(--muted);font-size:.82rem;padding:28px 14px;border:1px dashed var(--border);border-radius:12px;}
+.thumb-placeholder{
+  width:100%;aspect-ratio:9/16;max-width:140px;border:1px dashed var(--border);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.4rem;background:var(--panel);margin-bottom:10px;
+}
+.scene-studio-card{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;}
+.scene-studio-card .scene-studio-info{flex:1;min-width:160px;}
 </style>
 </head>
 <body>
@@ -114,6 +132,15 @@ select.field-input{
     <h1>DARKVERSE AI STUDIO</h1>
     <p>Hindi horror · suspense · mystery Shorts — automated pipeline</p>
   </header>
+
+  <div class="tabbar">
+    <button class="tab-btn active" id="tabBtn-story" onclick="switchTab('story')">Story</button>
+    <button class="tab-btn" id="tabBtn-characters" onclick="switchTab('characters')">Characters</button>
+    <button class="tab-btn" id="tabBtn-scenes" onclick="switchTab('scenes')">Scenes</button>
+    <button class="tab-btn" id="tabBtn-library" onclick="switchTab('library')">Library</button>
+  </div>
+
+  <div id="tab-story" class="tab-panel active">
 
   <div class="card">
     <h2>Pipeline status</h2>
@@ -194,6 +221,48 @@ select.field-input{
     <h2>Episode history</h2>
     <ul class="history" id="history"></ul>
   </div>
+
+  </div>
+
+  <div id="tab-characters" class="tab-panel">
+    <div class="card">
+      <h2>Character Studio</h2>
+      <p class="note">Design a character's look once — the same description will be reused for every scene to keep their appearance consistent.</p>
+      <label for="charNameInput" class="field-label">Character Name</label>
+      <input id="charNameInput" type="text" class="field-input" placeholder="e.g. Riya" maxlength="60">
+      <label for="charAppearanceInput" class="field-label">Appearance Description</label>
+      <textarea id="charAppearanceInput" class="field-input" rows="3" placeholder="Face, hairstyle, skin tone, body type, clothing style..." maxlength="400"></textarea>
+      <label for="charStyleSelect" class="field-label">Visual Style</label>
+      <select id="charStyleSelect" class="field-input">
+        <option value="Roblox 3D" selected>🎮 Roblox 3D</option>
+        <option value="Anime">🌸 Anime</option>
+        <option value="Cartoon 3D">🎨 Cartoon 3D</option>
+        <option value="Realistic 3D">🎬 Realistic 3D</option>
+      </select>
+      <button class="main" id="genCharImageBtn" disabled>🖼 Generate Character Image<span class="soon-badge">Coming in Phase 3 · Step 2</span></button>
+    </div>
+
+    <div class="card">
+      <h2>Character Profiles &amp; Consistency</h2>
+      <div id="characterProfiles" class="empty-state">No characters saved yet. Characters you create will appear here with a locked reference image, reused across every scene for consistency.</div>
+    </div>
+  </div>
+
+  <div id="tab-scenes" class="tab-panel">
+    <div class="card">
+      <h2>Scene Studio</h2>
+      <p class="note">Scenes from your most recently generated story appear here, one card per scene.</p>
+      <div id="sceneStudioList" class="empty-state">Generate a story first (Story tab) to see its scenes here.</div>
+    </div>
+  </div>
+
+  <div id="tab-library" class="tab-panel">
+    <div class="card">
+      <h2>Image Library</h2>
+      <div id="imageLibrary" class="empty-state">No images yet. Character and scene images you generate will be saved here for preview and download.</div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -618,6 +687,48 @@ function decide(status) {
   document.getElementById('bar').style.width = '0%';
 
   renderSteps();
+}
+
+const TABS = ['story', 'characters', 'scenes', 'library'];
+
+function switchTab(name){
+  if (TABS.indexOf(name) === -1) return;
+  TABS.forEach(t => {
+    const panel = document.getElementById('tab-' + t);
+    const btn = document.getElementById('tabBtn-' + t);
+    if (panel) panel.classList.toggle('active', t === name);
+    if (btn) btn.classList.toggle('active', t === name);
+  });
+  if (name === 'scenes') renderScenesTab();
+}
+
+function renderScenesTab(){
+  const el = document.getElementById('sceneStudioList');
+  if (!el) return;
+  const sections = (typeof lastStorySections !== 'undefined' && lastStorySections) ? lastStorySections : {};
+  const sceneKeys = Object.keys(sections)
+    .filter(k => /^scene-\d+$/.test(k))
+    .sort((a, b) => parseInt(a.split('-')[1], 10) - parseInt(b.split('-')[1], 10));
+
+  if (!sceneKeys.length){
+    el.className = 'empty-state';
+    el.textContent = 'Generate a story first (Story tab) to see its scenes here.';
+    return;
+  }
+
+  el.className = '';
+  el.innerHTML = sceneKeys.map((key, idx) => {
+    const sceneText = sections[key] || '';
+    const visualMatch = sceneText.match(/Visual:\s*([^\n]*)/i);
+    const snippet = visualMatch ? visualMatch[1] : sceneText.split('\n')[0];
+    return '<div class="card scene-studio-card">'
+      + '<div class="thumb-placeholder">🖼</div>'
+      + '<div class="scene-studio-info">'
+      + '<h2 style="margin-bottom:6px;">Scene ' + (idx + 1) + '</h2>'
+      + '<p class="note" style="margin-bottom:10px;">' + escapeHtml(snippet || 'No visual description available.') + '</p>'
+      + '<button class="main" disabled>🖼 Generate Scene Image<span class="soon-badge">Coming in Phase 3 · Step 2</span></button>'
+      + '</div></div>';
+  }).join('');
 }
 </script>
 </body>
