@@ -630,7 +630,7 @@ renderHistory();
 // Restore the most recently generated script so its scenes remain available after a refresh.
 try {
   const latestStory = episodeHistory.slice().reverse().find(item => item && item.text);
-  if (latestStory) renderStoryOutput(parseStory(latestStory.text), latestStory.text);
+  if (latestStory) document.getElementById('storyOut').innerHTML = renderStoryOutput(parseStory(latestStory.text), latestStory.text);
 } catch (e) {}
 
 let running = false;
