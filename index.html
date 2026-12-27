@@ -216,3 +216,146 @@ BACKGROUND MUSIC:
 
 FINAL ENDING:
 `;
+  
+  try {
+    const resp = await fetch('/api/generate-story', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await resp.json().catch(() => ({}));
+
+    if (!resp.ok) {
+      out.textContent = data.error || "Couldn't generate right now.";
+      return;
+    }
+
+    out.textContent = data.text || "No story returned.";
+
+    episodeHistory.push({
+      status: 'Script generated',
+      mode: 'real',
+      time: Date.now(),
+      text: data.text
+    });
+
+    saveHistory();
+    renderHistory();
+
+  } catch (err) {
+    console.error(err);
+    out.textContent = "Generation failed. Check Console.";
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+try {
+  const raw = localStorage.getItem('darkverse_history');
+  if (raw) {
+    const saved = JSON.parse(raw);
+    episodeHistory = Array.isArray(saved) ? saved : [];
+  }
+} catch (e) {
+  episodeHistory = [];
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem('darkverse_history', JSON.stringify(episodeHistory));
+  } catch (e) {}
+}
+
+function renderHistory() {
+  const el = document.getElementById('history');
+
+  if (!episodeHistory.length) {
+    el.innerHTML = '<li>No episodes yet.</li>';
+    return;
+  }
+
+  el.innerHTML = episodeHistory.slice().reverse().map(h => {
+    const snippet = h.text
+      ? '<br><span style="opacity:.8">' + escapeHtml(h.text.slice(0, 80)) + '…</span>'
+      : '';
+
+    return `<li><b>${escapeHtml(h.status)}</b> — ${escapeHtml(h.mode)} run · ${new Date(h.time).toLocaleString()}${snippet}</li>`;
+  }).join('');
+}
+
+renderHistory();
+
+let running = false;
+
+function createVideo() {
+  if (running) return;
+
+  if (!demo) {
+    document.getElementById('preview').textContent =
+      "Demo Mode is off, and real video generation is not connected yet.";
+    return;
+  }
+
+  running = true;
+  document.getElementById('createBtn').disabled = true;
+  document.getElementById('approveBtn').disabled = true;
+  document.getElementById('rejectBtn').disabled = true;
+
+  let states = STEPS.map(() => 'off');
+  let i = 0;
+  const bar = document.getElementById('bar');
+  const preview = document.getElementById('preview');
+
+  preview.textContent = "Running demo walkthrough...";
+
+  const tick = () => {
+    if (i > 0) states[i - 1] = 'on';
+
+    if (i < STEPS.length) {
+      states[i] = 'run';
+      renderSteps(i, states);
+      bar.style.width = Math.round(((i + 1) / STEPS.length) * 100) + '%';
+      i++;
+      setTimeout(tick, 350);
+    } else {
+      renderSteps(-1, states);
+
+      preview.textContent =
+        "[DEMO PLACEHOLDER — not AI generated]\n\nTitle: अधूरी गली (The Dark Alley)\n(Real video generation is not connected yet.)";
+
+      document.getElementById('createBtn').disabled = false;
+      document.getElementById('approveBtn').disabled = false;
+      document.getElementById('rejectBtn').disabled = false;
+      running = false;
+    }
+  };
+
+  tick();
+}
+
+function decide(status) {
+  episodeHistory.push({
+    status,
+    mode: 'demo',
+    time: Date.now()
+  });
+
+  saveHistory();
+  renderHistory();
+
+  document.getElementById('preview').textContent =
+    status + ". Press CREATE VIDEO to start a new episode.";
+
+  document.getElementById('approveBtn').disabled = true;
+  document.getElementById('rejectBtn').disabled = true;
+  document.getElementById('bar').style.width = '0%';
+
+  renderSteps();
+}
+</script>
+</body>
+</html>
+
