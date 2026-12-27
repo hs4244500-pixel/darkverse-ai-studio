@@ -121,6 +121,8 @@ const STEPS = [
 ];
 const CONNECTED = [0,1]; // story generator + script writer are wired to Claude via 'sample'
 let demo = true;
+let episodeHistory = [];
+
 function toggleDemo(){
   demo=!demo;
   document.getElementById('demoSwitch').classList.toggle('on',demo);
@@ -200,7 +202,7 @@ BACKGROUND MUSIC:`;
 
     out.textContent = data.text;
 
-    history.push({
+  episodeHistory.push({
       status: 'Script generated',
       mode: 'real',
       time: Date.now(),
@@ -221,16 +223,16 @@ try{
   const raw = localStorage.getItem('darkverse_history');
   if(raw) {
   const saved = JSON.parse(raw);
-  history = Array.isArray(saved) ? saved : [];
+  episodeHistory = Array.isArray(saved) ? saved : [];
 }
-}catch(e){ history = []; }
+}catch(e){ episodeHistory = []; }
 function saveHistory(){
-  try{ localStorage.setItem('darkverse_history', JSON.stringify(history)); }catch(e){}
+ try{ localStorage.setItem('darkverse_history', JSON.stringify(episodeHistory)); }catch(e){}
 }
 function renderHistory(){
   const el=document.getElementById('history');
-  if(!history.length){ el.innerHTML='<li>No episodes yet.</li>'; return; }
-  el.innerHTML = history.slice().reverse().map(h=>{
+  if(!episodeHistory.length){ el.innerHTML='<li>No episodes yet.</li>'; return; }
+  el.innerHTML = episodeHistory.slice().reverse().map(h=>{
     const snippet = h.text ? '<br><span style="opacity:.8">'+escapeHtml(h.text.slice(0,80))+'…</span>' : '';
     return `<li><b>${h.status}</b> — ${h.mode} run · ${new Date(h.time).toLocaleString()}${snippet}</li>`;
   }).join('');
@@ -275,7 +277,7 @@ function createVideo(){
   tick();
 }
 function decide(status){
-  history.push({status, mode:'demo', time:Date.now()});
+ episodeHistory.push({status, mode:'demo', time:Date.now()});
   saveHistory(); renderHistory();
   document.getElementById('preview').textContent = status + ". Press CREATE VIDEO to start a new episode.";
   document.getElementById('approveBtn').disabled=true;
