@@ -1,0 +1,51 @@
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  try {
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    if (!apiToken || !accountId) return res.status(500).json({ error: "Cloudflare is not configured in Vercel." });
+
+    const body = req.body || {};
+    const visual = typeof body.visual === "string" ? body.visual.trim() : "";
+    const style = typeof body.style === "string" ? body.style.trim() : "Roblox 3D";
+    const characters = typeof body.characters === "string" ? body.characters.trim() : "";
+    const sceneNumber = Number.isInteger(body.sceneNumber) ? body.sceneNumber : 1;
+    if (!visual) return res.status(400).json({ error: "A scene visual description is required." });
+    if (visual.length > 1400 || characters.length > 900 || style.length > 40) {
+      return res.status(400).json({ error: "Scene description is too long. Shorten it and try again." });
+    }
+
+    const prompt = [
+      "Create one cinematic vertical 9:16 storyboard frame for a short video.",
+      "Scene number: " + sceneNumber + ".",
+      "Visual direction: " + visual + ".",
+      characters ? "Recurring character appearance references (describe faithfully): " + characters + "." : "",
+      "Art style: " + style + ".",
+      "Composition: clear focal subject, readable action, cinematic lighting, detailed environment, polished professional quality.",
+      "Keep faces, hair, clothing colors and body proportions consistent with the character descriptions.",
+      "No text, subtitles, logos, watermarks, borders, contact sheets, split panels, or extra characters not described."
+    ].filter(Boolean).join(" ");
+
+    const endpoint = "https://api.cloudflare.com/client/v4/accounts/" +
+      encodeURIComponent(accountId) + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + apiToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.success === false) {
+      const cloudflareMessage = Array.isArray(data.errors) && data.errors[0] && data.errors[0].message;
+      const message = response.status === 401 || response.status === 403
+        ? "Cloudflare rejected the token. Check its Workers AI permission."
+        : (cloudflareMessage || "Cloudflare scene image generation failed.");
+      return res.status(response.status >= 400 && response.status < 600 ? response.status : 502).json({ error: message });
+    }
+    const image = data.result && data.result.image;
+    if (typeof image !== "string" || !image) return res.status(502).json({ error: "Cloudflare returned no image." });
+    return res.status(200).json({ imageDataUrl: "data:image/png;base64," + image, model: "@cf/black-forest-labs/flux-1-schnell" });
+  } catch (error) {
+    return res.status(500).json({ error: "Server error while generating the scene image." });
+  }
+}
