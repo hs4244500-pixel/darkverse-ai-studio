@@ -91,19 +91,47 @@ button.main:disabled{opacity:.5;}
 
   <p class="note">Choose your story genre and generate an original AI-powered short-video script.</p>
 
-  <label for="genreSelect">Choose Story Genre</label>
-  <select id="genreSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
-    <option value="Horror">👻 Horror</option>
-    <option value="Mystery">🔍 Mystery</option>
-    <option value="Sci-Fi">🚀 Science Fiction</option>
-    <option value="Comedy">😂 Comedy</option>
-    <option value="Romance">❤️ Romance</option>
-    <option value="Action & Adventure">⚔️ Action & Adventure</option>
-    <option value="Motivational">💡 Motivational</option>
-    <option value="Educational">📚 Educational</option>
-    <option value="Crime & Thriller">🕵️ Crime & Thriller</option>
-    <option value="Fantasy">🐉 Fantasy</option>
-  </select>
+
+<label for="genreSelect">Choose Story Genre</label>
+<select id="genreSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+  <option value="Horror">👻 Horror</option>
+  <option value="Mystery">🔍 Mystery</option>
+  <option value="Sci-Fi">🚀 Science Fiction</option>
+  <option value="Comedy">😂 Comedy</option>
+  <option value="Romance">❤️ Romance</option>
+  <option value="Action & Adventure">⚔️ Action & Adventure</option>
+  <option value="Motivational">💡 Motivational</option>
+  <option value="Educational">📚 Educational</option>
+  <option value="Crime & Thriller">🕵️ Crime & Thriller</option>
+  <option value="Fantasy">🐉 Fantasy</option>
+</select>
+
+<label for="topicInput">Your Story Topic (Optional)</label>
+<input id="topicInput" type="text" placeholder="Apni story ka idea likho..." style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+
+<label for="durationSelect">Video Duration</label>
+<select id="durationSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+  <option value="30">30 Seconds</option>
+  <option value="45">45 Seconds</option>
+  <option value="60" selected>60 Seconds</option>
+  <option value="90">90 Seconds</option>
+</select>
+
+<label for="languageSelect">Story Language</label>
+<select id="languageSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+  <option value="Hindi" selected>Hindi</option>
+  <option value="English">English</option>
+  <option value="Hinglish">Hinglish</option>
+</select>
+
+<label for="visualStyleSelect">Visual Style</label>
+<select id="visualStyleSelect" style="width:100%; padding:12px; margin:8px 0 14px; border-radius:8px;">
+  <option value="Roblox 3D" selected>🎮 Roblox 3D</option>
+  <option value="Anime">🌸 Anime</option>
+  <option value="Cartoon 3D">🎨 Cartoon 3D</option>
+  <option value="Realistic 3D">🎬 Realistic 3D</option>
+</select>
+
 
   <button class="main" id="genBtn" onclick="generateStory()">✍ Generate AI Story + Script</button>
 
@@ -171,26 +199,39 @@ async function generateStory(){
   btn.disabled = true;
   out.textContent = "Generating your original Hindi horror story...";
 
- const genre = document.getElementById('genreSelect').value;
+ const topic = document.getElementById('topicInput').value.trim();
+const duration = document.getElementById('durationSelect').value;
+const language = document.getElementById('languageSelect').value;
+const visualStyle = document.getElementById('visualStyleSelect').value;
 
 const prompt = `You are a professional AI short-video story and script writer.
 
 Create one completely original ${genre} story for a YouTube Short.
 
+USER SETTINGS:
+- Genre: ${genre}
+- Story Topic: ${topic || "Create an original and interesting story idea yourself."}
+- Video Duration: ${duration} seconds.
+- Language: ${language}
+- Visual Style: ${visualStyle}
+
 REQUIREMENTS:
-- Selected genre: ${genre}
-- Duration: 45 to 60 seconds.
-- Language: Natural conversational Hindi in Devanagari.
-- Keep the story focused on the selected genre.
+- Follow the selected genre carefully.
+- Build the story around the user's topic if one is provided.
 - Do not force horror elements into other genres.
+- Match the requested video duration.
+- Use the selected language throughout the story and voiceover.
+- Hindi must be written in Devanagari.
+- English must be written in English.
+- Hinglish must use natural conversational Roman Hindi.
 - Start with a powerful hook in the first 3 seconds.
 - Make the story cinematic, engaging and entertaining.
-- Include an interesting and satisfying ending.
-- Divide the story into 6 to 8 scenes.
-- Give every scene a detailed visual description suitable for Roblox-style 3D animation.
-- Include Hindi voiceover narration for every scene.
-- Maintain consistent character appearance across all scenes.
-- Make dialogue natural and suitable for short videos.
+- Include an interesting ending or twist suitable for the genre.
+- Divide the story into suitable scenes.
+- Give every scene a detailed visual description in ${visualStyle} style.
+- Include voiceover narration for every scene.
+- Keep character faces, clothing and appearances consistent.
+- Make dialogues natural and suitable for YouTube Shorts.
 
 RETURN FORMAT:
 
@@ -198,7 +239,11 @@ TITLE:
 
 GENRE:
 
+DURATION:
+
 STORY:
+
+CHARACTER DETAILS:
 
 SCENE 1:
 VISUAL:
