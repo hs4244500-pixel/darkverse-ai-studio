@@ -406,7 +406,10 @@ function copySection(key, btn){
 }
 
 function renderStoryOutput(p, raw){
-  lastStorySections = { all: raw };
+  // Stable story fingerprint prevents old scene images from attaching to a new script.
+  let storyHash = 2166136261;
+  for (let i = 0; i < String(raw).length; i++) storyHash = Math.imul(storyHash ^ String(raw).charCodeAt(i), 16777619);
+  lastStorySections = { all: raw, storyId: (storyHash >>> 0).toString(36) };
 
   const hasStructure = p.title || p.summary || p.scenes.length || p.sfx || p.music || p.ending || p.characters.length;
   if (!hasStructure){
@@ -585,8 +588,9 @@ FINAL ENDING:
     renderHistory();
 
   } catch (err) {
-    console.error(err);
-    out.textContent = "Generation failed. Check Console.";
+    out.textContent = err && err.name === 'AbortError'
+      ? 'The request took too long. Please try again.'
+      : 'Story generation failed. Please check your connection and try again.';
   } finally {
     btn.disabled = false;
   }
@@ -604,6 +608,7 @@ try {
 
 function saveHistory() {
   try {
+    episodeHistory = episodeHistory.slice(-20);
     localStorage.setItem('darkverse_history', JSON.stringify(episodeHistory));
   } catch (e) {}
 }
@@ -833,7 +838,7 @@ let savedSceneImages=[];
 try{savedSceneImages=JSON.parse(localStorage.getItem('darkverse_scene_images')||'[]')||[]}catch(e){savedSceneImages=[]}
 renderImageLibrary();
 function saveSceneImages(){try{localStorage.setItem('darkverse_scene_images',JSON.stringify(savedSceneImages));return true}catch(e){return false}}
-function getSceneEntries(){return Object.keys(lastStorySections||{}).filter(k=>/^scene-\d+$/.test(k)).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(key=>({key,text:lastStorySections[key]||''}))}
+function getSceneEntries(){const storyId=lastStorySections.storyId||'legacy';return Object.keys(lastStorySections||{}).filter(k=>/^scene-\d+$/.test(k)).sort((a,b)=>+a.split('-')[1]-+b.split('-')[1]).map(key=>({key:storyId+'-'+key,text:lastStorySections[key]||''}))}
 function renderScenesTab(){
  const el=document.getElementById('sceneStudioList');if(!el)return;const entries=getSceneEntries();
  if(!entries.length){el.className='empty-state';el.textContent='Generate a story first (Story tab) to see its scenes here.';updateVideoAvailability();return}
