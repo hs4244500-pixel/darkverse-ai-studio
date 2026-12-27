@@ -124,6 +124,18 @@ select.field-input{
 }
 .scene-studio-card{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;}
 .scene-studio-card .scene-studio-info{flex:1;min-width:160px;}
+
+.character-preview{margin-top:12px;display:none;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;}
+.character-preview img{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:10px;}
+.character-preview .preview-actions{display:flex;gap:8px;margin-top:10px;}
+.character-preview .preview-actions a{flex:1;text-align:center;text-decoration:none;padding:10px;border:1px solid var(--border);border-radius:9px;color:var(--text);background:var(--panel);}
+.character-status{font-size:.78rem;color:var(--muted);margin-top:10px;min-height:1.2em;white-space:pre-wrap;}
+.saved-character{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:12px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;}
+.saved-character img{width:92px;height:120px;object-fit:cover;border-radius:8px;background:var(--panel);}
+.saved-character .saved-character-info{min-width:0;flex:1;}
+.saved-character .saved-character-name{font-weight:700;color:var(--text);margin-bottom:4px;}
+.saved-character .saved-character-desc{font-size:.76rem;line-height:1.4;color:var(--muted);white-space:pre-wrap;}
+
 </style>
 </head>
 <body>
@@ -239,12 +251,14 @@ select.field-input{
         <option value="Cartoon 3D">🎨 Cartoon 3D</option>
         <option value="Realistic 3D">🎬 Realistic 3D</option>
       </select>
-      <button class="main" id="genCharImageBtn" disabled>🖼 Generate Character Image<span class="soon-badge">Coming in Phase 3 · Step 2</span></button>
+      <button class="main" id="genCharImageBtn" onclick="generateCharacterImage()">🖼 Generate Character Image</button>
+      <div id="characterStatus" class="character-status" role="status" aria-live="polite"></div>
+      <div id="characterImagePreview" class="character-preview"></div>
     </div>
 
     <div class="card">
       <h2>Character Profiles &amp; Consistency</h2>
-      <div id="characterProfiles" class="empty-state">No characters saved yet. Characters you create will appear here with a locked reference image, reused across every scene for consistency.</div>
+      <div id="characterProfiles" class="empty-state">No characters saved yet. Generate a character image to create your first reference profile.</div>
     </div>
   </div>
 
@@ -688,6 +702,120 @@ function decide(status) {
 
   renderSteps();
 }
+
+
+let savedCharacters = [];
+
+try {
+  const saved = localStorage.getItem('darkverse_characters');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    savedCharacters = Array.isArray(parsed) ? parsed : [];
+  }
+} catch (e) {
+  savedCharacters = [];
+}
+
+function renderCharacterProfiles(){
+  const el = document.getElementById('characterProfiles');
+  if (!el) return;
+
+  if (!savedCharacters.length) {
+    el.className = 'empty-state';
+    el.textContent = 'No characters saved yet. Generate a character image to create your first reference profile.';
+    return;
+  }
+
+  el.className = '';
+  el.innerHTML = savedCharacters.map((character, index) =>
+    '<div class="saved-character">'
+    + '<img src="' + escapeHtml(character.imageDataUrl) + '" alt="' + escapeHtml(character.name) + ' reference image">'
+    + '<div class="saved-character-info"><div class="saved-character-name">' + escapeHtml(character.name) + '</div>'
+    + '<div class="saved-character-desc">' + escapeHtml(character.appearance) + '</div>'
+    + '<div class="note" style="margin-top:6px;">' + escapeHtml(character.style) + ' · Reference saved</div>'
+    + '<button class="copy-btn" style="margin-top:8px;" onclick="downloadCharacter(' + index + ')">Download image</button></div></div>'
+  ).join('');
+}
+
+function downloadCharacter(index){
+  const character = savedCharacters[index];
+  if (!character || !character.imageDataUrl) return;
+  const link = document.createElement('a');
+  link.href = character.imageDataUrl;
+  link.download = (character.name || 'character').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-reference.jpg';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+async function generateCharacterImage(){
+  const button = document.getElementById('genCharImageBtn');
+  const status = document.getElementById('characterStatus');
+  const preview = document.getElementById('characterImagePreview');
+  const name = document.getElementById('charNameInput').value.trim();
+  const appearance = document.getElementById('charAppearanceInput').value.trim();
+  const style = document.getElementById('charStyleSelect').value;
+
+  if (!name || !appearance) {
+    status.textContent = 'Please enter a character name and appearance description first.';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Generating character image...';
+  status.textContent = 'Connecting to Cloudflare FLUX.1 Schnell. Please wait...';
+  preview.style.display = 'none';
+  preview.innerHTML = '';
+
+  try {
+    const response = await fetch('/api/generate-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, appearance, style })
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Image generation failed. Please try again.');
+    }
+    if (!data.imageDataUrl || !data.imageDataUrl.startsWith('data:image/')) {
+      throw new Error('The image service returned an invalid image. Please try again.');
+    }
+
+    preview.innerHTML = '<img src="' + escapeHtml(data.imageDataUrl) + '" alt="' + escapeHtml(name) + ' generated character">'
+      + '<div class="preview-actions"><a id="downloadNewCharacter" download="character-reference.jpg">Download image</a></div>';
+    const downloadLink = document.getElementById('downloadNewCharacter');
+    downloadLink.href = data.imageDataUrl;
+    downloadLink.download = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-reference.jpg';
+    preview.style.display = 'block';
+
+    const profile = {
+      name,
+      appearance,
+      style,
+      imageDataUrl: data.imageDataUrl,
+      createdAt: Date.now()
+    };
+    savedCharacters.unshift(profile);
+    savedCharacters = savedCharacters.slice(0, 8);
+
+    try {
+      localStorage.setItem('darkverse_characters', JSON.stringify(savedCharacters));
+      status.textContent = 'Character image generated and reference profile saved on this device.';
+    } catch (storageError) {
+      savedCharacters.shift();
+      status.textContent = 'Image generated. Download it now; browser storage is full, so the profile could not be saved.';
+    }
+    renderCharacterProfiles();
+  } catch (error) {
+    status.textContent = error.message || 'Image generation failed. Please try again.';
+  } finally {
+    button.disabled = false;
+    button.textContent = '🖼 Generate Character Image';
+  }
+}
+
+renderCharacterProfiles();
 
 const TABS = ['story', 'characters', 'scenes', 'library'];
 
