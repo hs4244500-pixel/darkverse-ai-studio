@@ -10,9 +10,10 @@ export default async function handler(req, res) {
     const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
 
     if (!apiToken || !accountId) {
-      return res.status(500).json({
-        error: "Cloudflare is not configured. Check CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Vercel."
-      });
+      return res.status(500).json({ error: "Cloudflare is not configured. Check CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Vercel." });
+    }
+    if (!/^[a-f0-9]{32}$/i.test(accountId.trim())) {
+      return res.status(500).json({ error: "CLOUDFLARE_ACCOUNT_ID is incorrect. Enter the 32-character Account ID from Cloudflare, not a URL or API endpoint, then redeploy." });
     }
 
     const body = req.body || {};
