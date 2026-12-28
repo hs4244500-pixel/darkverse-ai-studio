@@ -197,65 +197,73 @@
       "id": "pratibimb-ka-shaap",
       "title": "प्रतिबिंब का शाप",
       "youtube_title": "प्रतिबिंब का शाप 👁️ | Roblox Horror Story Hindi #shorts",
-      "description": "एक रात abandoned हवेली में आर्यन को एक प्राचीन दर्पण मिलता है, जो उसका भयानक भविष्य दिखाता है। भागने की कोशिश में उसे पता चलता है कि शाप का अगला शिकार शायद खुद दर्शक है।",
+      "description": "आर्यन को अपने Roblox घर के बाथरूम में एक पुराना दर्पण मिलता है। उसका प्रतिबिंब उसकी हर हरकत की नकल करता है—लेकिन एक डरावनी मुस्कान के साथ। दर्पण टूटने के बाद भी शाप नहीं टूटता; अब अगला प्रतिबिंब शायद दर्शक का है।",
       "genre": "Horror",
       "duration_seconds": 60,
       "characters": [
         {
           "name": "आर्यन",
-          "description": "Roblox 3D teenage boy avatar with black hair, blue hoodie and blue jeans, curious and brave but increasingly frightened; identical face, hairstyle and outfit in every scene."
+          "description": "16-year-old Roblox 3D teenage boy avatar, black hair, blue T-shirt and blue jeans, curious and slightly nervous; preserve the same face, hairstyle, outfit and proportions in every scene."
         },
         {
-          "name": "दर्पण की आत्मा",
-          "description": "Mysterious void-like humanoid silhouette bound inside the antique mirror, indistinct smoky body and faint pixel-glitch eyes, eerie but non-graphic; consistent appearance."
+          "name": "प्रतिबिंब (छाया)",
+          "description": "An exact Roblox avatar-shaped mirror duplicate of Aryan, same blue T-shirt and jeans, but with completely black eyes and a terrifying unnatural smile; cursed shadow spirit, non-graphic, consistent appearance."
         }
       ],
       "scenes": [
         {
           "number": 1,
-          "duration_seconds": 8,
-          "voiceover": "क्या तुमने कभी अपने प्रतिबिंब को हँसते देखा है?",
+          "duration_seconds": 10,
+          "voiceover": "जब मैं उस पुराने दर्पण को देखूँगा, तो मेरी सारी दुनिया बदल जाएगी!",
           "dialogue": "None",
-          "visual": "Vertical cinematic Roblox 3D horror establishing shot. A decaying abandoned mansion at foggy midnight, twisted leafless trees, faint flickering window lights. Camera rapidly pushes toward the old front door as it creaks open by itself. Cold moonlight, drifting fog, suspenseful, no gore, no text.",
-          "sfx": "Old wooden door creak 0–2s, low night wind, ominous sting."
+          "visual": "Vertical cinematic Roblox 3D horror scene inside a dark bathroom in Aryan's Roblox home. A dusty antique wooden mirror hangs on the wall. Camera rapidly zooms toward the mirror while dim tinted lights flicker in the background. Aryan is not yet clearly visible. Ominous shadows, cinematic depth, no gore, no text.",
+          "sfx": "Low bathroom room tone, faint electrical flicker, fast ominous camera whoosh."
         },
         {
           "number": 2,
-          "duration_seconds": 12,
-          "voiceover": "आर्यन ने अनजाने में उस दर्पण को पाया, जो हर देखने वाले को शापित कर देता है।",
-          "dialogue": "आर्यन (भयभीत): ये क्या है? क्यों चमक रहा है?",
-          "visual": "Inside the abandoned Roblox 3D mansion: vast dusty hall, broken furniture and cracked walls. Aryan, same teenage avatar with black hair, blue hoodie and blue jeans, walks slowly holding a flashlight. An ancient cloudy full-length mirror glimmers in a dark corner; subtle green pixel-glitch flickers around its ornate frame. Vertical cinematic framing, no gore, no text.",
-          "sfx": "Flashlight click, electrical flicker, floor creaks, faint mirror hum."
+          "duration_seconds": 10,
+          "voiceover": "मैंने उसे छुआ, पर उसकी छाया मेरे कदमों से एक सेकंड पीछे चल रही थी…",
+          "dialogue": "आर्यन: क्या... यह क्यों हो रहा है?",
+          "visual": "Aryan, the same 16-year-old Roblox avatar with black hair, blue T-shirt and blue jeans, stands directly before the antique bathroom mirror and slowly reaches out to touch it. Gentle ripples spread across the glass. His reflection copies the movement exactly one second late. Over-the-shoulder camera, eerie tinted bathroom lighting, vertical 9:16, no text.",
+          "sfx": "Faint watery mirror ripple, fingertip glass tap, subtle low hum."
         },
         {
           "number": 3,
-          "duration_seconds": 15,
-          "voiceover": "दर्पण ने उसका भविष्य दिखा दिया—एक आख़िरी चीख़ और फिर गहरा सन्नाटा।",
-          "dialogue": "दर्पण की आत्मा (फुसफुसाहट): तुम्हारी आख़िरी साँस यहीं होगी।",
-          "visual": "Aryan in the same blue hoodie and jeans stands before the antique mirror. Behind his reflection, a smoky black silhouette with faint pixel-glitch eyes appears. A non-graphic vision flickers inside the mirror: Aryan's shadow falls and the image breaks into dark digital static, no blood or injury detail. Fast dramatic camera push, vertical Roblox 3D horror.",
-          "sfx": "Mirror whisper, hollow echoes, digital distortion sting."
+          "duration_seconds": 10,
+          "voiceover": "उसकी मुस्कान में कुछ बुरा था, जैसे सदियों पुराना शाप…",
+          "dialogue": "प्रतिबिंब: तुम्हारा समय अब शुरू हुआ, आर्यन।",
+          "visual": "Tight cinematic close-up of Aryan's reflection inside the antique mirror. The reflection suddenly smiles while the real Aryan remains shocked in the foreground. The reflection's eyes glow red and its smile becomes unnaturally wide; preserve Aryan's matching blue T-shirt and black hair. Roblox 3D horror, dramatic red glint, non-graphic, vertical frame.",
+          "sfx": "Low-pitched echoing laugh, rising mirror resonance, short red-eye sting."
         },
         {
           "number": 4,
-          "duration_seconds": 15,
-          "voiceover": "भय से भागते-भागते वह समझ गया—हवेली से बाहर निकलना अब संभव नहीं।",
-          "dialogue": "आर्यन (हांफते हुए): मुझे यहाँ से बाहर निकालो…!",
-          "visual": "Aryan runs through the mansion as Roblox 3D corridors rearrange into an impossible repeating loop. Jagged mirror fragments emerge from walls and each reflects Aryan staring back. Flickering block lights, green pixel glitches, tracking camera, cold fog, consistent blue hoodie and jeans, non-graphic vertical horror.",
-          "sfx": "Echoing footsteps, rising digital glitches, distorted hall reverb and heartbeat."
+          "duration_seconds": 10,
+          "voiceover": "मैंने भागने की कोशिश की, पर अंधेरी छाया मेरे पीछे थी।",
+          "dialogue": "आर्यन (दौड़ते हुए): नहीं! मैं इसे नहीं छोड़ूँगा!",
+          "visual": "The bathroom lights flicker violently and long shadows dance across the tiled walls. The cursed mirror reflection steps out of the mirror and appears directly behind Aryan, reaching toward him. Aryan runs in panic, same blue T-shirt and jeans; dynamic tracking camera, smoky shadow edges, suspenseful Roblox 3D horror, no contact injury, no gore, vertical 9:16.",
+          "sfx": "Electrical buzzing and light flicker, rushing footsteps, shadow whoosh."
         },
         {
           "number": 5,
           "duration_seconds": 10,
-          "voiceover": "और अब, तुम्हारा प्रतिबिंब तुम्हें देख रहा है… तुम्हें कभी नहीं छोड़ पाएगा।",
-          "dialogue": "दर्पण की आत्मा (हँसते हुए): Welcome to the loop.",
-          "visual": "Camera rushes toward the antique mirror as if looking out from a vertical video screen. In the glass show only anonymous frightened glowing eyes as the viewer's reflection, not an identifiable person. A subtle LIVE indicator flickers, then cut to black. Final text fades in: 'Subscribe for the next nightmare…'. Cinematic Roblox 3D, non-graphic, vertical 9:16.",
-          "sfx": "Heartbeat peaks, mirror shimmer, distorted laugh, abrupt silence."
+          "voiceover": "मैंने दर्पण तोड़ दिया, लेकिन शाप का अँधेरा अब मेरे बाहर था…",
+          "dialogue": "प्रतिबिंब (हँसते हुए): तुमने इसे नहीं तोड़ा, तुम खुद बन गए हो…",
+          "visual": "Aryan smashes the antique wooden mirror; glass shards burst outward and hang dramatically in the air. Between the floating fragments, the cursed reflection's black-eyed smiling face pushes outward, still laughing. Aryan recoils in fear. Roblox 3D cinematic slow-motion, dramatic highlights on shards, non-graphic, no blood, vertical 9:16.",
+          "sfx": "Sharp glass shatter, cascading glass tinkles, echoing low-pitch laugh, deep bass hit."
+        },
+        {
+          "number": 6,
+          "duration_seconds": 10,
+          "voiceover": "अब तुम देखो, तुम्हारी ही प्रतिबिंब तुम्हें देख रही है…",
+          "dialogue": "None",
+          "visual": "The camera rushes toward the screen and reveals a generic Roblox viewer avatar reflected in a surviving mirror shard; the avatar's eyes suddenly glow red. Do not depict a real identifiable person. The remaining shards fall and burst in one final flash. Cut to black with large glowing red Hindi title 'प्रतिबिंब का शाप'. Keep the viewer-avatar reflection visible for the final ominous beat, infinite-curse feeling, cinematic Roblox 3D, vertical 9:16.",
+          "sfx": "Falling glass, final shimmering flash, heartbeat peak, sudden silence."
         }
       ],
       "sound_design": {
-        "background_music": "Original royalty-free-style low-frequency ominous drum pulse and distorted piano ambient bed, tense and continuous across exactly 60 seconds; no recognizable melody.",
-        "effects": "Door creak 0–2s; flashlight ignition/flicker 2–5s; mirror whisper in Scene 3; echoing footsteps and digital glitches in Scene 4; heartbeat throughout, swelling in the final scene.",
-        "ending": "Mirror shows anonymous glowing eyes, LIVE flickers, cut to black; 'Subscribe for the next nightmare…' fades in. Whisper: 'Welcome to the loop.'"
+        "background_music": "Deep slow low-frequency drum pulse with intermittent tense distorted suspense strings, gradually building during the first 30 seconds and continuing beneath the full 60-second short; original royalty-free-style sound, no recognizable melody.",
+        "effects": "Faint mirror ripple in Scene 2; echoing low-pitched shadow laughter in Scenes 3 and 5; electrical buzz and flickering lights in Scene 4; sharp glass shatter in Scene 5; falling shards and final flash in Scene 6.",
+        "ending": "Mirror shards fall and burst in one final flash. Cut to black with glowing red Hindi title 'प्रतिबिंब का शाप'; a generic Roblox viewer avatar remains visible as the mirror's final reflection, implying an endless curse."
       },
       "youtube_tags": [
         "Roblox Horror",
@@ -264,9 +272,9 @@
         "Roblox Hindi",
         "AI Seedha",
         "Horror Shorts",
-        "Haunted Mirror"
+        "Cursed Mirror"
       ],
-      "ending": "Subscribe for the next nightmare…"
+      "ending": "अंतिम चमक के बाद काली स्क्रीन पर लाल अक्षरों में 'प्रतिबिंब का शाप'—और दर्शक का Roblox अवतार दर्पण में दिखाई देता है।"
     }
   ]
 }
