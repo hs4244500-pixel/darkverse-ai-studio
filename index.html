@@ -920,12 +920,26 @@ async function compressSceneImage(dataUrl){
  });
 }
 async function generateSceneImage(i){
- const item=getSceneEntries()[i];if(!item)return;const vm=item.text.match(/Visual:\s*([^\n]*)/i),visual=vm?vm[1]:item.text;
- const btn=document.getElementById('sceneGenBtn'+i),status=document.getElementById('sceneStatus'+i);btn.disabled=true;status.textContent='Generating with Cloudflare FLUX...';
- try{const r=await fetch('/api/generate-scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visual,characters:(()=>{const storyChars=lastStorySections.characters||'';const matched=(savedCharacters||[]).filter(p=>p&&p.name&&storyChars.toLowerCase().includes(p.name.toLowerCase())).map(p=>p.name+': '+p.appearance);return (matched.length?matched.join('\n')+'\nStory characters: '+storyChars:storyChars).slice(0,900)})(),style:document.getElementById('visualStyleSelect')?.value||'Roblox 3D',sceneNumber:i+1})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Scene image generation failed.');
- const previous=savedSceneImages.slice();const compactImage=await compressSceneImage(d.imageDataUrl);const entry={sceneKey:item.key,sceneNumber:i+1,imageDataUrl:compactImage,visual,createdAt:Date.now()};savedSceneImages=savedSceneImages.filter(x=>x.sceneKey!==item.key);savedSceneImages.unshift(entry);savedSceneImages=savedSceneImages.slice(0,8);if(!saveSceneImages()){savedSceneImages=previous;throw new Error('Browser storage is full. Download your images before saving more.')}
- renderScenesTab();renderImageLibrary();return true;
- }catch(e){status.textContent=e.message||'Scene generation failed.';btn.disabled=false;return false}
+ const item=getSceneEntries()[i];if(!item)return false;
+ const vm=item.text.match(/Visual:\s*([^\n]*)/i),visual=vm?vm[1]:item.text;
+ const btn=document.getElementById('sceneGenBtn'+i),status=document.getElementById('sceneStatus'+i);
+ if(!btn||!status)return false;
+ btn.disabled=true;status.textContent='Generating with Cloudflare FLUX...';
+ try{
+  const r=await fetch('/api/generate-scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visual,characters:(()=>{const storyChars=lastStorySections.characters||'';const matched=(savedCharacters||[]).filter(p=>p&&p.name&&storyChars.toLowerCase().includes(p.name.toLowerCase())).map(p=>p.name+': '+p.appearance);return (matched.length?matched.join('\n')+'\nStory characters: '+storyChars:storyChars).slice(0,900)})(),style:document.getElementById('visualStyleSelect')?.value||'Roblox 3D',sceneNumber:i+1})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){
+   const diagnostic=d.diagnostic||{};
+   const detail=[diagnostic.stage,diagnostic.httpStatus?'HTTP '+diagnostic.httpStatus:'',Array.isArray(diagnostic.missing)?'Missing: '+diagnostic.missing.join(', '):''].filter(Boolean).join(' · ');
+   throw new Error((d.error||'Scene image generation failed.')+(detail?' ('+detail+')':''));
+  }
+  if(typeof d.imageDataUrl!=='string'||!d.imageDataUrl.startsWith('data:image/'))throw new Error('Cloudflare response did not contain a valid image. Please retry.');
+  const previous=savedSceneImages.slice(),compactImage=await compressSceneImage(d.imageDataUrl);
+  const entry={sceneKey:item.key,sceneNumber:i+1,imageDataUrl:compactImage,visual,createdAt:Date.now()};
+  savedSceneImages=savedSceneImages.filter(x=>x.sceneKey!==item.key);savedSceneImages.unshift(entry);savedSceneImages=savedSceneImages.slice(0,8);
+  if(!saveSceneImages()){savedSceneImages=previous;throw new Error('Browser storage is full. Download your images before saving more.')}
+  renderScenesTab();renderImageLibrary();return true;
+ }catch(e){status.textContent=e.message||'Scene image generation failed.';btn.disabled=false;return false}
 }
 async function generateAllSceneImages(){
  const button=document.getElementById('bulkGenerateScenesBtn'),status=document.getElementById('bulkSceneStatus');
@@ -935,7 +949,7 @@ async function generateAllSceneImages(){
   for(let i=0;i<entries.length;i++){
    if(savedSceneImages.some(x=>x.sceneKey===entries[i].key)){skipped++;continue}
    status.textContent='Generating scene '+(i+1)+' of '+entries.length+' with Cloudflare FLUX Schnell. Keep this page open.';
-   const ok=await generateSceneImage(i);if(!ok)throw new Error('Scene '+(i+1)+' failed. Check its scene status and retry.');made++;
+   const ok=await generateSceneImage(i);if(!ok){const sceneError=document.getElementById('sceneStatus'+i)?.textContent||'Unknown error';throw new Error('Scene '+(i+1)+' failed: '+sceneError)}made++;
   }
   status.textContent='Finished: '+made+' new scene image(s) generated; '+skipped+' already saved. Images are stored in this browser.';
  }catch(e){status.textContent=e.message||'Bulk scene generation stopped. Retry after checking the failed scene.'}
