@@ -1,0 +1,122 @@
+{
+  "channel": "AI Seedha",
+  "format": {
+    "duration_seconds": 45,
+    "aspect_ratio": "9:16",
+    "visual_style": "Roblox 3D cinematic",
+    "language": "Hindi",
+    "voice": "Hindi male narration",
+    "budget_inr": 0
+  },
+  "rendering": {
+    "provider": "Cloudflare Workers AI",
+    "model": "@cf/black-forest-labs/flux-1-schnell",
+    "output": "scene still images; assemble into a vertical storyboard video",
+    "limitations": "FLUX Schnell generates images, not native moving video. Character identity consistency is guided by text descriptions but cannot be guaranteed. Browser speech preview is not embedded in the current WebM export."
+  },
+  "shorts": [
+    {
+      "id": "robo-rift",
+      "title": "Robo Rift: The Lost Relic",
+      "youtube_title": "Robo Rift: The Lost Relic ⚡ | Roblox Story Hindi #shorts",
+      "description": "Max aur Luna ek khoe hue relic ki talaash mein ek khatarnak neon jungle pahunchte hain. Lekin Dr. Vex ka asli plan kuch aur hi hai…",
+      "characters": [
+        {
+          "name": "Max",
+          "description": "Roblox 3D teenage adventurer, brown tousled hair, bright green eyes, orange explorer jacket, dark cargo pants, confident but brave, always carries a compact blue glowing R-Scanner."
+        },
+        {
+          "name": "Luna",
+          "description": "Small friendly blue-and-white floating robot sidekick, round expressive digital face, glowing cyan-blue core in chest, small hover-boots, consistent compact proportions."
+        },
+        {
+          "name": "Dr. Vex",
+          "description": "Mysterious masked rogue wearing a long dark trench coat, glowing violet accents, carries a small holographic tablet, intimidating posture; face remains concealed."
+        }
+      ],
+      "scenes": [
+        {
+          "number": 1,
+          "duration_seconds": 8,
+          "voiceover": "Max! Sambhal kar! Pul toot raha hai… aur neeche gehri khai hai!",
+          "dialogue": "Luna: Max, jaldi!",
+          "visual": "Vertical cinematic Roblox 3D action frame. Max in his orange explorer jacket and Luna, the small blue-white floating robot, sprint across an ancient stone bridge as cracks spread beneath their feet; chunks of stone fall into a deep misty ravine, dynamic low camera, dramatic sunrise rim light, clear readable characters, no text.",
+          "sfx": "Stone cracking, falling rocks, urgent cinematic whoosh."
+        },
+        {
+          "number": 2,
+          "duration_seconds": 10,
+          "voiceover": "Bachkar nikalne ke baad, dono neon jungle mein us raaz ke peeche bhaage jo sadiyon se chhupa tha.",
+          "dialogue": "Max: R-Scanner relic ki location dikha raha hai!",
+          "visual": "Max with brown hair, green eyes, orange explorer jacket holding the blue glowing R-Scanner, Luna hovering beside him, running through a dense bioluminescent neon jungle with cyan plants, ancient ruins and distant mechanical drones, cinematic Roblox 3D, vertical composition, no text."
+        },
+        {
+          "number": 3,
+          "duration_seconds": 12,
+          "voiceover": "Mandir ke andar ek ajeeb nishaan chamka… aur deewar ka gupt darwaza khul gaya.",
+          "dialogue": "Luna: Max, glyph puzzle activate ho gaya!",
+          "visual": "Inside a vast ancient Roblox 3D temple, Max uses the blue R-Scanner to activate glowing cyan and gold glyphs on a stone wall; Luna projects a small hologram, a hidden chamber opens, dust and golden particles in dramatic shafts of light, keep Max and Luna designs consistent, vertical 9:16, no text."
+        },
+        {
+          "number": 4,
+          "duration_seconds": 15,
+          "voiceover": "Lekin relic par Dr. Vex pehle se nazar jamaye baitha tha. Jaise hi Max ne relic uthaya… portal khul gaya! Aur Vex bola—ab asli khel shuru hoga!",
+          "dialogue": "Dr. Vex: Tumne portal khol diya… ab asli khel shuru hoga!",
+          "visual": "Dramatic Roblox 3D temple sanctum showdown. Max in orange jacket holds a radiant golden relic, Luna hovers protectively at his side, masked Dr. Vex in dark trench coat raises a violet holographic tablet; a gigantic swirling blue-purple portal tears open behind them, cinematic particles and intense lighting, vertical 9:16, no text."
+        }
+      ],
+      "sfx": "Bridge collapse, scanner beeps, jungle ambience, ancient stone mechanism, portal energy surge.",
+      "music": "Original-feeling royalty-free style cinematic adventure pulse; no recognizable existing melody.",
+      "ending": "TO BE CONTINUED…"
+    },
+    {
+      "id": "andheri-gali-ki-syahi",
+      "title": "अंधेरी गली की स्याही",
+      "youtube_title": "अंधेरी गली की स्याही 😨 | Roblox Horror Story Hindi #shorts",
+      "description": "मीरा को दादाजी की अलमारी में 1919 की एक पुरानी डायरी मिलती है। लेकिन उस डायरी में लिखी कहानी… उसकी अपनी ज़िंदगी बन जाती है।",
+      "characters": [
+        {
+          "name": "Meera",
+          "description": "12-year-old Roblox 3D girl, straight black hair, green T-shirt, simple dark pants, expressive frightened face; keep age-appropriate childlike proportions and identical outfit in every scene."
+        },
+        {
+          "name": "Shadow Boy",
+          "description": "Mysterious Roblox 3D boy-shaped shadow with indistinct dark clothing and glowing blood-red eyes, unsettling but non-graphic, often partly hidden in fog or mirror reflections."
+        }
+      ],
+      "scenes": [
+        {
+          "number": 1,
+          "duration_seconds": 9,
+          "voiceover": "उस रात मीरा ने दादाजी की पुरानी अलमारी खोली… तभी अँधेरे से एक धातु जैसा हाथ बाहर आया!",
+          "dialogue": "मीरा: कौन है वहाँ?",
+          "visual": "Cinematic Roblox 3D horror frame, 12-year-old Meera with straight black hair, green T-shirt and dark pants opens an old wooden wardrobe in a dim ancestral house; a strange metallic-looking shadow hand reaches from deep darkness, cold moonlight, floating dust, thick floor fog, suspenseful vertical composition, no gore, no text."
+        },
+        {
+          "number": 2,
+          "duration_seconds": 10,
+          "voiceover": "अलमारी में उसे 1919 लिखी एक पुरानी डायरी मिली। तभी उसके अंदर से आवाज़ आई—मैं यहाँ हूँ…",
+          "dialogue": "रहस्यमयी आवाज़: मैं यहाँ हूँ…",
+          "visual": "Meera, same black hair and green T-shirt, holds a weathered leather diary marked with the year 1919 in a candlelit dusty room; the pages glow faintly, black ink slowly spreads across the paper, eerie blue-grey shadows, cinematic Roblox 3D, vertical 9:16, no readable extra text."
+        },
+        {
+          "number": 3,
+          "duration_seconds": 11,
+          "voiceover": "आईने में एक लड़का दिखाई दिया… लेकिन पलटकर देखा तो वहाँ कोई नहीं था। फिर दीवार पर लिखा उभरा—मैं तुम्हें देख रहा हूँ।",
+          "dialogue": "मीरा: तुम… कौन हो?",
+          "visual": "Meera turns toward an antique cracked mirror; a mysterious shadow boy with faint blood-red glowing eyes appears only in the reflection, while the real room behind her is empty; black ink-like shadows crawl along the wall, fog and moonlight, Roblox 3D horror, non-graphic, vertical frame, no text."
+        },
+        {
+          "number": 4,
+          "duration_seconds": 15,
+          "voiceover": "अचानक काली स्याही ने मीरा को डायरी के अंदर खींच लिया। अब उस कहानी का नया नैरेटर वही लड़का था… और उसकी आँखें लाल थीं। वह बोला—अब तुम भी इस स्याही में बँध जाओगे!",
+          "dialogue": "Shadow Boy: अब तुम भी इस स्याही में बँध जाओगे!",
+          "visual": "Surreal Roblox 3D horror climax: Meera in the same green T-shirt is pulled toward an enormous swirling pool of black ink rising from the open 1919 diary; in the foreground the shadow boy emerges from darkness with glowing blood-red eyes, eerie fog, dramatic cold lighting, no blood, no gore, vertical 9:16, no text."
+        }
+      ],
+      "sfx": "Low metallic scrape, wardrobe creak, page flutter, distant whisper, mirror sting, ink suction whoosh, sudden bass hit.",
+      "music": "Low-frequency eerie ambient synth, slow heartbeat-like pulses, rising tension; no recognizable existing melody.",
+      "ending": "Black screen. Whisper: “अब कहानी तुम्हारी है…”"
+    }
+  ]
+}
