@@ -117,6 +117,81 @@
       "sfx": "Low metallic scrape, wardrobe creak, page flutter, distant whisper, mirror sting, ink suction whoosh, sudden bass hit.",
       "music": "Low-frequency eerie ambient synth, slow heartbeat-like pulses, rising tension; no recognizable existing melody.",
       "ending": "Black screen. Whisper: “अब कहानी तुम्हारी है…”"
+    },
+    {
+      "id": "bhootia-gameplay",
+      "title": "भूतिया गेम-प्ले",
+      "youtube_title": "भूतिया गेम-प्ले 👁️ | Roblox Horror Story Hindi #shorts",
+      "description": "अर्जुन Roblox के भूतिया महल में एक ऐसा राज़ जानता है जो उसकी पूरी पहचान बदल देता है। लेकिन आख़िरी डर गेम के अंदर नहीं… उसके अपने कमरे में है।",
+      "genre": "Horror",
+      "duration_seconds": 60,
+      "characters": [
+        {
+          "name": "अर्जुन",
+          "description": "16-year-old Roblox 3D player avatar, black hair, plain white T-shirt and blue jeans, curious but slightly nervous expression; identical appearance and outfit in every scene."
+        },
+        {
+          "name": "भूतिया छाया",
+          "description": "Indistinct smoky humanoid silhouette with glowing red eyes, no clearly visible face or body details, eerie echoing presence, non-graphic horror design."
+        }
+      ],
+      "scenes": [
+        {
+          "number": 1,
+          "duration_seconds": 8,
+          "voiceover": "एक अंधेरी रात में, जब सब सो रहे होते हैं… अर्जुन ने Roblox पर एक नया भूतिया महल वाला मैप खोला।",
+          "dialogue": "अर्जुन (हँसते हुए): चलो, देखते हैं इस महल में क्या है!",
+          "visual": "Vertical 9:16 cinematic Roblox 3D horror scene at night. A block-style gaming bedroom lit by dim blue monitor glow. On the monitor a haunted castle game map is loading, then camera rapidly pushes toward Arjun's Roblox avatar: 16-year-old boy, black hair, white T-shirt, blue jeans. A sudden brief red flash blooms across the screen, ominous atmosphere, no gore, no extra text except the game loading title.",
+          "sfx": "0–2s fast computer boot sound; at the red flash a short sizzling red-light sting."
+        },
+        {
+          "number": 2,
+          "duration_seconds": 12,
+          "voiceover": "जैसे ही वह महल के अंदर कदम रखता है, बर्फ़ जैसी ठंडी हवा चलने लगती है। पुराने पिंजरे में कुछ हिलता है…",
+          "dialogue": "भूतिया छाया (गूँजती आवाज़): तुम्हें यहाँ क्या ले आया, अर्जुन?",
+          "visual": "Roblox 3D haunted castle grand hall, broken block walls, crooked dying torches, drifting ground fog and sliding shadows. Arjun, same black hair, white T-shirt and blue jeans, cautiously enters. In the middle stands an old dusty iron cage with a small warning plaque reading 'सावधान'. Two glowing red eyes and an indistinct smoky silhouette slowly appear inside the cage. Cinematic vertical 9:16, non-graphic.",
+          "sfx": "Deep haunted echo/whisper, low wind through the hall, faint cage rattle."
+        },
+        {
+          "number": 3,
+          "duration_seconds": 14,
+          "voiceover": "वह सबसे ऊँचे टॉवर की सीढ़ियाँ चढ़ने लगा। हर कदम के साथ फर्श पर लाल निशान उभरते गए…",
+          "dialogue": "अर्जुन (हकलाते हुए): ये… क्या है? मैं यहाँ नहीं हूँ…?",
+          "visual": "Fast-paced vertical Roblox 3D horror shot following Arjun climbing a narrow spiral stone-block tower staircase. Each footstep makes a blocky tok-tok sound and leaves a fresh glowing red mark on the step. At the top is a huge antique warped mirror. Arjun looks into it, but his reflection is missing; only two glowing red eyes stare back from the glass. Cold blue moonlight, red highlights, suspenseful camera push, no gore.",
+          "sfx": "Repeated tok-tok block footsteps throughout; rising distorted piano and low synth tension; sharp eerie mirror sting."
+        },
+        {
+          "number": 4,
+          "duration_seconds": 14,
+          "voiceover": "तभी छाया ने सच बताया—अर्जुन इस महल का कैदी नहीं था। वह खुद वह भूत था, जिसने इस महल को हमेशा के लिए बंद कर दिया था!",
+          "dialogue": "भूतिया छाया (गूँजती आवाज़): तुम मुझे ढूँढने नहीं आए, अर्जुन… तुम ही इस महल के भूत हो!",
+          "visual": "Inside the tower chamber, the smoky red-eyed shadow rises behind Arjun and stretches across the walls. The antique mirror flickers through ghostly memory fragments: Arjun's own silhouette sealing the castle gates long ago. Arjun turns in disbelief as a spectral version of his own Roblox avatar appears in the mirror, red eyes glowing. Cinematic Roblox 3D, blue-black fog, dramatic red light, non-graphic, vertical 9:16.",
+          "sfx": "Heavy supernatural echo, reversed whisper swell, deep bass impact as the identity reveal lands."
+        },
+        {
+          "number": 5,
+          "duration_seconds": 12,
+          "voiceover": "और फिर… कैमरा गेम से बाहर आया। असली कमरे में भी वही लाल आँखें चमक रही थीं। क्या अर्जुन अब भी खेल रहा था?",
+          "dialogue": "फुसफुसाहट: तुम फिर आएँगे?",
+          "visual": "A sudden whip-pan out of the Roblox game into Arjun's real-world block-style bedroom at night, matching the opening composition. The room is almost completely dark; only the monitor casts a red glow. On the monitor the words 'YOU ARE TRAPPED' appear, while the same pair of red eyes glows faintly in the darkness behind the real gaming setup. Fade slowly to black; final centered glowing red Hindi end card: 'भूतिया गेम अभी भी चल रहा है…'. Keep it suspenseful and non-graphic, vertical 9:16.",
+          "sfx": "Final haunted echo, brief red-light sizzle, whispered 'तुम फिर आएँगे?', then silence."
+        }
+      ],
+      "sound_design": {
+        "background_music": "Weak distorted piano with a low-frequency ominous synth drone, slowly increasing in intensity and looping continuously across the full 60 seconds; original royalty-free-style sound, no recognizable melody.",
+        "effects": "Fast computer boot sound at 0–2s; tok-tok block footsteps throughout Scene 3; haunted echo in Scenes 2 and 4; short sizzling red-flash stings in Scene 1 and the final reveal; final whisper and silence.",
+        "ending": "Slow fade to black. Center-screen glowing red text: 'भूतिया गेम अभी भी चल रहा है…'. Whisper: 'तुम फिर आएँगे?'"
+      },
+      "youtube_tags": [
+        "Roblox Horror",
+        "भूतिया गेम-प्ले",
+        "Hindi Horror Story",
+        "Roblox Hindi",
+        "AI Seedha",
+        "Horror Shorts",
+        "Ghost Game"
+      ],
+      "ending": "भूतिया गेम अभी भी चल रहा है…"
     }
   ]
 }
