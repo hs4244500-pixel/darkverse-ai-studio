@@ -186,10 +186,11 @@ select.field-input{
 
 <div class="story-card" id="savedShortPresets">
   <h3 style="margin:0 0 8px;color:var(--purple);font-size:.85rem;">🎬 AI Seedha · Saved Shorts</h3>
-  <p class="note">Load either approved 45-second story pack. Scene prompts are prepared for Cloudflare Workers AI (FLUX Schnell).</p>
+  <p class="note">Load an approved AI Seedha short. Scene prompts are prepared for Cloudflare Workers AI (FLUX Schnell).</p>
   <div class="btnrow">
     <button type="button" onclick="loadSavedShort('robo-rift')">⚡ Load Robo Rift</button>
     <button type="button" onclick="loadSavedShort('andheri-gali-ki-syahi')">👻 Load Horror</button>
+    <button type="button" onclick="loadSavedShort('bhootia-gameplay')">🔴 Load भूतिया गेम-प्ले</button>
   </div>
   <div id="presetStatus" class="character-status" aria-live="polite"></div>
 </div>
@@ -500,22 +501,22 @@ async function loadSavedShort(shortId){
     if(!story) throw new Error('Saved story not found.');
     const lines=[
       'TITLE: '+story.title,'GENRE: '+(shortId==='robo-rift'?'Action & Adventure':'Horror'),
-      'DURATION: 45 seconds','STORY SUMMARY: '+story.description,'CHARACTER DETAILS:',
+      'DURATION: '+(story.duration_seconds||45)+' seconds','STORY SUMMARY: '+story.description,'CHARACTER DETAILS:',
       ...story.characters.map(c=>'- '+c.name+': '+c.description)
     ];
     story.scenes.forEach(scene=>{
       lines.push('SCENE '+scene.number+':','VISUAL: '+scene.visual,'VOICEOVER: '+scene.voiceover,
         'DIALOGUE: '+(scene.dialogue||'None'),'SCENE DURATION: '+scene.duration_seconds+' seconds');
     });
-    lines.push('SFX: '+story.sfx,'BACKGROUND MUSIC: '+story.music,'FINAL ENDING: '+story.ending);
+    lines.push('SFX: '+(story.sfx||story.sound_design?.effects||''),'BACKGROUND MUSIC: '+(story.music||story.sound_design?.background_music||''),'FINAL ENDING: '+(story.sound_design?.ending||story.ending||''));
     const raw=lines.join('\n');
     document.getElementById('genreSelect').value=shortId==='robo-rift'?'Action & Adventure':'Horror';
-    document.getElementById('durationSelect').value='45';
+    document.getElementById('durationSelect').value=String(story.duration_seconds||45);
     document.getElementById('languageSelect').value='Hindi';
     document.getElementById('visualStyleSelect').value='Roblox 3D';
     document.getElementById('topicInput').value=story.title;
     document.getElementById('storyOut').innerHTML=renderStoryOutput(parseStory(raw),raw);
-    status.textContent='Loaded: '+story.title+'. Open Scenes tab and generate the four scene images with Cloudflare AI.';
+    status.textContent='Loaded: '+story.title+'. '+story.scenes.length+' scenes · '+(story.duration_seconds||45)+' seconds. Open Scenes tab and generate the scene images with Cloudflare AI.';
     switchTab('story');
   }catch(e){status.textContent=e.message||'Could not load saved story.'}
 }
