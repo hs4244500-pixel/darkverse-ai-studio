@@ -517,8 +517,15 @@ async function loadSavedShort(shortId){
     document.getElementById('visualStyleSelect').value='Roblox 3D';
     document.getElementById('topicInput').value=story.title;
     document.getElementById('storyOut').innerHTML=renderStoryOutput(parseStory(raw),raw);
-    status.textContent='Loaded: '+story.title+'. '+story.scenes.length+' scenes · '+(story.duration_seconds||45)+' seconds. Open Scenes tab and generate the scene images with Cloudflare AI.';
-    switchTab('story');
+    status.textContent='Loaded: '+story.title+'. '+story.scenes.length+' scenes · '+(story.duration_seconds||45)+' seconds.';
+    if(shortId==='pratibimb-ka-shaap'){
+      switchTab('scenes');
+      const bulkStatus=document.getElementById('bulkSceneStatus');
+      if(bulkStatus) bulkStatus.textContent='Auto-starting scene image generation for प्रतिबिंब का शाप. Keep this page open; Cloudflare Workers AI usage limits may apply.';
+      setTimeout(()=>generateAllSceneImages(),300);
+    } else {
+      switchTab('story');
+    }
   }catch(e){status.textContent=e.message||'Could not load saved story.'}
 }
 
