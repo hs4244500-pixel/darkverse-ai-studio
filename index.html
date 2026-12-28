@@ -275,7 +275,7 @@ select.field-input{
   </div>
 
   <div id="tab-scenes" class="tab-panel">
-<div class="card"><h2>Scene Studio</h2><p class="note">Generate scene frames from your latest story with Cloudflare Workers AI. Character descriptions guide the images, but exact identity matching is not guaranteed.</p><button class="main" id="bulkGenerateScenesBtn" onclick="generateAllSceneImages()" disabled>🖼 Generate All Scene Images</button><div id="bulkSceneStatus" class="character-status" role="status" aria-live="polite">Load a saved story first. Images are generated one at a time.</div><div id="sceneStudioList" class="empty-state">Generate or load a story first to see its scenes here.</div></div>
+<div class="card"><h2>Scene Studio</h2><p class="note">Generate scene frames from your latest story with Cloudflare Workers AI. Character descriptions guide the images, but exact identity matching is not guaranteed.</p><div class="story-card"><h3 style="margin:0 0 8px;color:var(--purple);font-size:.85rem;">🎞️ Free Image-to-Video · Wan 2.2 (Experimental)</h3><p class="note">Actual character motion is generated on a public shared GPU. Clips are short (up to about 4.5 seconds), and waiting or failed runs can happen. No paid API is used. Use “Download + Animate” on a generated scene to open the free animator with its image downloaded.</p><a class="main" style="display:block;text-align:center;text-decoration:none;padding:14px;margin-top:10px;" href="https://igorcsis.github.io/nifty-vid/" target="_blank" rel="noopener noreferrer">Open Free Wan 2.2 Animator ↗</a></div><button class="main" id="bulkGenerateScenesBtn" onclick="generateAllSceneImages()" disabled>🖼 Generate All Scene Images</button><div id="bulkSceneStatus" class="character-status" role="status" aria-live="polite">Load a saved story first. Images are generated one at a time.</div><div id="sceneStudioList" class="empty-state">Generate or load a story first to see its scenes here.</div></div>
 <div class="card"><h2>Voice & Video Export</h2><p class="note">Listen to narration with your device's built-in speech voices. Export a silent vertical WebM storyboard from generated images; voice is preview-only and is not embedded.</p>
 <label class="field-label" for="narrationAudio">Hindi narration audio (MP3/WAV/OGG)</label><input id="narrationAudio" class="field-input" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*"><p class="note">Choose a narration file to mix it into the exported video. Audio starts with Scene 1.</p>
 <label class="field-label" for="videoSeconds">Fallback seconds per scene</label><select id="videoSeconds" class="field-input"><option value="2">2 seconds</option><option value="3" selected>3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option></select>
@@ -896,10 +896,21 @@ function renderScenesTab(){
  if(!entries.length){el.className='empty-state';el.textContent='Generate or load a story first (Story tab) to see its scenes here.';updateVideoAvailability();return}
  el.className='';
  el.innerHTML=entries.map((item,i)=>{const v=item.text.match(/Visual:\s*([^\n]*)/i),voice=item.text.match(/Voiceover:\s*([^\n]*)/i),saved=savedSceneImages.find(x=>x.sceneKey===item.key);
- return '<div class="card"><h2>Scene '+(i+1)+'</h2><p class="note">'+escapeHtml((v?v[1]:item.text).slice(0,650))+'</p>'+(saved?'<img class="scene-image" src="'+escapeHtml(saved.imageDataUrl)+'" alt="Scene image">':'<div class="thumb-placeholder">🖼</div>')+'<div class="scene-actions"><button id="sceneGenBtn'+i+'" onclick="generateSceneImage('+i+')">'+(saved?'Regenerate image':'Generate scene image')+'</button>'+(voice?'<button onclick="speakScene('+i+')">🔊 Play narration</button>':'')+'</div><div class="character-status" id="sceneStatus'+i+'">'+(saved?'Image saved on this device.':'Ready to generate.')+'</div></div>'}).join('');
+ return '<div class="card"><h2>Scene '+(i+1)+'</h2><p class="note">'+escapeHtml((v?v[1]:item.text).slice(0,650))+'</p>'+(saved?'<img class="scene-image" src="'+escapeHtml(saved.imageDataUrl)+'" alt="Scene image">':'<div class="thumb-placeholder">🖼</div>')+'<div class="scene-actions"><button id="sceneGenBtn'+i+'" onclick="generateSceneImage('+i+')">'+(saved?'Regenerate image':'Generate scene image')+'</button>'+(voice?'<button onclick="speakScene('+i+')">🔊 Play narration</button>':'')+(saved?'<button onclick="openSceneAnimator('+i+')">🎞️ Download + Animate</button>':'')+'</div><div class="character-status" id="sceneStatus'+i+'">'+(saved?'Image saved on this device.':'Ready to generate.')+'</div></div>'}).join('');
  updateVideoAvailability();
 }
-async function compressSceneImage(dataUrl){
+async function openSceneAnimator(i){
+ const item=getSceneEntries()[i];if(!item)return;
+ const saved=savedSceneImages.find(x=>x.sceneKey===item.key);
+ const status=document.getElementById('sceneStatus'+i);
+ if(!saved){if(status)status.textContent='Generate and save this scene image first.';return}
+ const a=document.createElement('a');
+ a.href=saved.imageDataUrl;a.download='darkverse-scene-'+(i+1)+'.jpg';
+ document.body.appendChild(a);a.click();a.remove();
+ window.open('https://igorcsis.github.io/nifty-vid/','_blank','noopener,noreferrer');
+ if(status)status.textContent='Scene image downloaded. In the Wan 2.2 tab, upload it, keep duration at 3.5s, enter a simple motion prompt, then tap Generate video.';
+}
+function compressSceneImage(dataUrl){
  return new Promise((resolve,reject)=>{
   const img=new Image();
   img.onload=()=>{
