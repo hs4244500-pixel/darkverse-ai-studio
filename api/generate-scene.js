@@ -4,8 +4,17 @@ export default async function handler(req, res) {
   try {
     const apiToken = process.env.CLOUDFLARE_API_TOKEN;
     const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-    if (!apiToken || !accountId) return res.status(500).json({ error: "Cloudflare is not configured in Vercel." });
-    if (!/^[a-f0-9]{32}$/i.test(accountId.trim())) return res.status(500).json({ error: "CLOUDFLARE_ACCOUNT_ID is incorrect. Enter the 32-character Account ID from Cloudflare, not a URL or API endpoint, then redeploy." });
+    const missing = [];
+    if (!apiToken) missing.push("CLOUDFLARE_API_TOKEN");
+    if (!accountId) missing.push("CLOUDFLARE_ACCOUNT_ID");
+    if (missing.length) return res.status(500).json({
+      error: "Cloudflare is not configured in Vercel.",
+      diagnostic: { stage: "config", missing }
+    });
+    if (!/^[a-f0-9]{32}$/i.test(accountId.trim())) return res.status(500).json({
+      error: "CLOUDFLARE_ACCOUNT_ID is incorrect. Enter the 32-character Account ID from Cloudflare, not a URL or API endpoint, then redeploy.",
+      diagnostic: { stage: "config", issue: "invalid_account_id_format" }
+    });
 
     const body = req.body || {};
     const visual = typeof body.visual === "string" ? body.visual.trim() : "";
@@ -30,23 +39,54 @@ export default async function handler(req, res) {
 
     const endpoint = "https://api.cloudflare.com/client/v4/accounts/" +
       encodeURIComponent(accountId) + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + apiToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
-    });
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + apiToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+    } catch (error) {
+      return res.status(502).json({
+        error: "Could not connect to Cloudflare Workers AI. Check network access and try again.",
+        diagnostic: { stage: "network", issue: error && error.name === "AbortError" ? "timeout" : "connection_failed" }
+      });
+    }
+
     const data = await response.json().catch(() => ({}));
     if (!response.ok || data.success === false) {
       const cloudflareMessage = Array.isArray(data.errors) && data.errors[0] && data.errors[0].message;
-      const message = response.status === 401 || response.status === 403
-        ? "Cloudflare rejected the token. Check its Workers AI permission."
-        : (cloudflareMessage || "Cloudflare scene image generation failed.");
-      return res.status(response.status >= 400 && response.status < 600 ? response.status : 502).json({ error: message });
+      if (response.status === 401 || response.status === 403) return res.status(response.status).json({
+        error: "Cloudflare rejected the token. Check its Workers AI permission.",
+        diagnostic: { stage: "auth", httpStatus: response.status }
+      });
+      if (response.status === 429) return res.status(429).json({
+        error: "Cloudflare rate limit reached. Wait a little and try again.",
+        diagnostic: { stage: "rate_limit", httpStatus: 429 }
+      });
+      if (response.status === 404) return res.status(502).json({
+        error: "Cloudflare could not find the account or AI model. Check the Account ID and model availability.",
+        diagnostic: { stage: "account_or_model", httpStatus: 404 }
+      });
+      if (response.status >= 500) return res.status(502).json({
+        error: "Cloudflare Workers AI is temporarily unavailable. Try again later.",
+        diagnostic: { stage: "cloudflare_outage", httpStatus: response.status }
+      });
+      return res.status(502).json({
+        error: cloudflareMessage || "Cloudflare scene image generation failed.",
+        diagnostic: { stage: "cloudflare_request", httpStatus: response.status }
+      });
     }
     const image = data.result && data.result.image;
-    if (typeof image !== "string" || !image) return res.status(502).json({ error: "Cloudflare returned no image." });
+    if (typeof image !== "string" || !image) return res.status(502).json({
+      error: "Cloudflare returned no image.",
+      diagnostic: { stage: "no_image" }
+    });
     return res.status(200).json({ imageDataUrl: "data:image/png;base64," + image, model: "@cf/black-forest-labs/flux-1-schnell" });
   } catch (error) {
-    return res.status(500).json({ error: "Server error while generating the scene image." });
+    return res.status(500).json({
+      error: "Server error while generating the scene image.",
+      diagnostic: { stage: "server" }
+    });
   }
 }
