@@ -192,6 +192,81 @@
         "Ghost Game"
       ],
       "ending": "भूतिया गेम अभी भी चल रहा है…"
+    },
+    {
+      "id": "pratibimb-ka-shaap",
+      "title": "प्रतिबिंब का शाप",
+      "youtube_title": "प्रतिबिंब का शाप 👁️ | Roblox Horror Story Hindi #shorts",
+      "description": "एक रात abandoned हवेली में आर्यन को एक प्राचीन दर्पण मिलता है, जो उसका भयानक भविष्य दिखाता है। भागने की कोशिश में उसे पता चलता है कि शाप का अगला शिकार शायद खुद दर्शक है।",
+      "genre": "Horror",
+      "duration_seconds": 60,
+      "characters": [
+        {
+          "name": "आर्यन",
+          "description": "Roblox 3D teenage boy avatar with black hair, blue hoodie and blue jeans, curious and brave but increasingly frightened; identical face, hairstyle and outfit in every scene."
+        },
+        {
+          "name": "दर्पण की आत्मा",
+          "description": "Mysterious void-like humanoid silhouette bound inside the antique mirror, indistinct smoky body and faint pixel-glitch eyes, eerie but non-graphic; consistent appearance."
+        }
+      ],
+      "scenes": [
+        {
+          "number": 1,
+          "duration_seconds": 8,
+          "voiceover": "क्या तुमने कभी अपने प्रतिबिंब को हँसते देखा है?",
+          "dialogue": "None",
+          "visual": "Vertical cinematic Roblox 3D horror establishing shot. A decaying abandoned mansion at foggy midnight, twisted leafless trees, faint flickering window lights. Camera rapidly pushes toward the old front door as it creaks open by itself. Cold moonlight, drifting fog, suspenseful, no gore, no text.",
+          "sfx": "Old wooden door creak 0–2s, low night wind, ominous sting."
+        },
+        {
+          "number": 2,
+          "duration_seconds": 12,
+          "voiceover": "आर्यन ने अनजाने में उस दर्पण को पाया, जो हर देखने वाले को शापित कर देता है।",
+          "dialogue": "आर्यन (भयभीत): ये क्या है? क्यों चमक रहा है?",
+          "visual": "Inside the abandoned Roblox 3D mansion: vast dusty hall, broken furniture and cracked walls. Aryan, same teenage avatar with black hair, blue hoodie and blue jeans, walks slowly holding a flashlight. An ancient cloudy full-length mirror glimmers in a dark corner; subtle green pixel-glitch flickers around its ornate frame. Vertical cinematic framing, no gore, no text.",
+          "sfx": "Flashlight click, electrical flicker, floor creaks, faint mirror hum."
+        },
+        {
+          "number": 3,
+          "duration_seconds": 15,
+          "voiceover": "दर्पण ने उसका भविष्य दिखा दिया—एक आख़िरी चीख़ और फिर गहरा सन्नाटा।",
+          "dialogue": "दर्पण की आत्मा (फुसफुसाहट): तुम्हारी आख़िरी साँस यहीं होगी।",
+          "visual": "Aryan in the same blue hoodie and jeans stands before the antique mirror. Behind his reflection, a smoky black silhouette with faint pixel-glitch eyes appears. A non-graphic vision flickers inside the mirror: Aryan's shadow falls and the image breaks into dark digital static, no blood or injury detail. Fast dramatic camera push, vertical Roblox 3D horror.",
+          "sfx": "Mirror whisper, hollow echoes, digital distortion sting."
+        },
+        {
+          "number": 4,
+          "duration_seconds": 15,
+          "voiceover": "भय से भागते-भागते वह समझ गया—हवेली से बाहर निकलना अब संभव नहीं।",
+          "dialogue": "आर्यन (हांफते हुए): मुझे यहाँ से बाहर निकालो…!",
+          "visual": "Aryan runs through the mansion as Roblox 3D corridors rearrange into an impossible repeating loop. Jagged mirror fragments emerge from walls and each reflects Aryan staring back. Flickering block lights, green pixel glitches, tracking camera, cold fog, consistent blue hoodie and jeans, non-graphic vertical horror.",
+          "sfx": "Echoing footsteps, rising digital glitches, distorted hall reverb and heartbeat."
+        },
+        {
+          "number": 5,
+          "duration_seconds": 10,
+          "voiceover": "और अब, तुम्हारा प्रतिबिंब तुम्हें देख रहा है… तुम्हें कभी नहीं छोड़ पाएगा।",
+          "dialogue": "दर्पण की आत्मा (हँसते हुए): Welcome to the loop.",
+          "visual": "Camera rushes toward the antique mirror as if looking out from a vertical video screen. In the glass show only anonymous frightened glowing eyes as the viewer's reflection, not an identifiable person. A subtle LIVE indicator flickers, then cut to black. Final text fades in: 'Subscribe for the next nightmare…'. Cinematic Roblox 3D, non-graphic, vertical 9:16.",
+          "sfx": "Heartbeat peaks, mirror shimmer, distorted laugh, abrupt silence."
+        }
+      ],
+      "sound_design": {
+        "background_music": "Original royalty-free-style low-frequency ominous drum pulse and distorted piano ambient bed, tense and continuous across exactly 60 seconds; no recognizable melody.",
+        "effects": "Door creak 0–2s; flashlight ignition/flicker 2–5s; mirror whisper in Scene 3; echoing footsteps and digital glitches in Scene 4; heartbeat throughout, swelling in the final scene.",
+        "ending": "Mirror shows anonymous glowing eyes, LIVE flickers, cut to black; 'Subscribe for the next nightmare…' fades in. Whisper: 'Welcome to the loop.'"
+      },
+      "youtube_tags": [
+        "Roblox Horror",
+        "प्रतिबिंब का शाप",
+        "Hindi Horror Story",
+        "Roblox Hindi",
+        "AI Seedha",
+        "Horror Shorts",
+        "Haunted Mirror"
+      ],
+      "ending": "Subscribe for the next nightmare…"
     }
   ]
 }
