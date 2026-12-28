@@ -891,11 +891,31 @@ function renderScenesTab(){
  return '<div class="card"><h2>Scene '+(i+1)+'</h2><p class="note">'+escapeHtml((v?v[1]:item.text).slice(0,650))+'</p>'+(saved?'<img class="scene-image" src="'+escapeHtml(saved.imageDataUrl)+'" alt="Scene image">':'<div class="thumb-placeholder">🖼</div>')+'<div class="scene-actions"><button id="sceneGenBtn'+i+'" onclick="generateSceneImage('+i+')">'+(saved?'Regenerate image':'Generate scene image')+'</button>'+(voice?'<button onclick="speakScene('+i+')">🔊 Play narration</button>':'')+'</div><div class="character-status" id="sceneStatus'+i+'">'+(saved?'Image saved on this device.':'Ready to generate.')+'</div></div>'}).join('');
  updateVideoAvailability();
 }
+async function compressSceneImage(dataUrl){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    const maxW=720,maxH=1280,scale=Math.min(1,maxW/img.width,maxH/img.height);
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));
+    canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext('2d');
+    if(!ctx)throw new Error('Image compression is unavailable in this browser.');
+    ctx.fillStyle='#090611';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    resolve(canvas.toDataURL('image/jpeg',0.82));
+   }catch(e){reject(e)}
+  };
+  img.onerror=()=>reject(new Error('Cloudflare image could not be decoded.'));
+  img.src=dataUrl;
+ });
+}
 async function generateSceneImage(i){
  const item=getSceneEntries()[i];if(!item)return;const vm=item.text.match(/Visual:\s*([^\n]*)/i),visual=vm?vm[1]:item.text;
  const btn=document.getElementById('sceneGenBtn'+i),status=document.getElementById('sceneStatus'+i);btn.disabled=true;status.textContent='Generating with Cloudflare FLUX...';
  try{const r=await fetch('/api/generate-scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visual,characters:(()=>{const storyChars=lastStorySections.characters||'';const matched=(savedCharacters||[]).filter(p=>p&&p.name&&storyChars.toLowerCase().includes(p.name.toLowerCase())).map(p=>p.name+': '+p.appearance);return (matched.length?matched.join('\n')+'\nStory characters: '+storyChars:storyChars).slice(0,900)})(),style:document.getElementById('visualStyleSelect')?.value||'Roblox 3D',sceneNumber:i+1})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Scene image generation failed.');
- const previous=savedSceneImages.slice();const entry={sceneKey:item.key,sceneNumber:i+1,imageDataUrl:d.imageDataUrl,visual,createdAt:Date.now()};savedSceneImages=savedSceneImages.filter(x=>x.sceneKey!==item.key);savedSceneImages.unshift(entry);savedSceneImages=savedSceneImages.slice(0,8);if(!saveSceneImages()){savedSceneImages=previous;throw new Error('Browser storage is full. Download your images before saving more.')}
+ const previous=savedSceneImages.slice();const compactImage=await compressSceneImage(d.imageDataUrl);const entry={sceneKey:item.key,sceneNumber:i+1,imageDataUrl:compactImage,visual,createdAt:Date.now()};savedSceneImages=savedSceneImages.filter(x=>x.sceneKey!==item.key);savedSceneImages.unshift(entry);savedSceneImages=savedSceneImages.slice(0,8);if(!saveSceneImages()){savedSceneImages=previous;throw new Error('Browser storage is full. Download your images before saving more.')}
  renderScenesTab();renderImageLibrary();return true;
  }catch(e){status.textContent=e.message||'Scene generation failed.';btn.disabled=false;return false}
 }
