@@ -977,11 +977,11 @@ async function exportStoryboardVideo(){
  }).filter(Boolean);
  if(!entries.length){status.textContent='Generate at least one scene image first.';return}
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='WebM export is not supported in this browser. Try current Chrome.';return}
- const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d'),stream=canvas.captureStream(30);
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d'),stream=canvas.captureStream(60);
  let audioContext=null,audioSource=null,audioBuffer=null,audioDestination=null;
  if(audioFile){try{audioContext=new (window.AudioContext||window.webkitAudioContext)();const bytes=await audioFile.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes);audioDestination=audioContext.createMediaStreamDestination();audioSource=audioContext.createBufferSource();audioSource.buffer=audioBuffer;audioSource.connect(audioDestination);audioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();if(entries.length){const perSceneDuration=audioBuffer.duration/entries.length;entries.forEach(entry=>{entry.durationSeconds=perSceneDuration})}}catch(e){if(audioContext)await audioContext.close().catch(()=>{});stream.getTracks().forEach(t=>t.stop());status.textContent='Could not read this audio file. Please use MP3 or WAV.';return}}
  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){status.textContent='WebM recording is not supported.';stream.getTracks().forEach(t=>t.stop());return}
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const stopped=new Promise(resolve=>rec.onstop=resolve),seconds=Math.max(2,Math.min(5,+document.getElementById('videoSeconds').value||3));
  btn.disabled=true;link.style.display='none';progress.style.width='0%';status.textContent=audioFile?'Rendering video and mixing narration... Keep this page open.':'Rendering silent storyboard. Keep this page open.';rec.start();if(audioSource)audioSource.start();
  try{for(let i=0;i<entries.length;i++){const img=new Image();img.src=entries[i].imageDataUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load a saved scene image.'))});
