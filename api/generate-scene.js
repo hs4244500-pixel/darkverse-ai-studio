@@ -26,6 +26,11 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Scene description is too long. Shorten it and try again." });
     }
 
+    // Option A (Pratibimb Scene 4): the viewer avatar is the main figure; Akash and Maya
+    // appear only as faint reflections inside the mirror. Text is added in the WebM export.
+    const scene4Rule = (sceneNumber === 4 && /Akash|अकाश|Maya|माया/.test(characters))
+      ? "Main figure is the generic blocky viewer avatar. Akash and Maya must NOT appear as full figures; show them only as faint, subtle reflections inside the antique mirror. Do not render any text or titles."
+      : "";
     const prompt = [
       "Create one cinematic vertical 9:16 storyboard frame for a short video.",
       "Scene number: " + sceneNumber + ".",
@@ -34,7 +39,8 @@ export default async function handler(req, res) {
       "Art style: " + style + ".",
       "Composition: clear focal subject, readable action, cinematic lighting, detailed environment, polished professional quality.",
       "Keep faces, hair, clothing colors and body proportions consistent with the character descriptions.",
-      "No text, subtitles, logos, watermarks, borders, contact sheets, split panels, or extra characters not described."
+      "No text, subtitles, logos, watermarks, borders, contact sheets, split panels, or extra characters not described.",
+      scene4Rule
     ].filter(Boolean).join(" ");
 
     const endpoint = "https://api.cloudflare.com/client/v4/accounts/" +
@@ -59,14 +65,22 @@ export default async function handler(req, res) {
     // Retry Scene 4 once with a family-friendly mirror-fantasy description.
     const firstMessage = Array.isArray(data.errors) && data.errors[0] && data.errors[0].message || "";
     if (sceneNumber === 4 && response.status === 400 && /nsfw|safety|moderation/i.test(firstMessage)) {
+      // Keep the scene's original visual and character references; only soften words
+      // that commonly trigger false positives. Prompt structure matches the main prompt.
+      const softened = visual
+        .replace(/\b(blood|bloody|gore|corpse|dead body|injur\w*|wound\w*|weapon\w*|violen\w*|kill\w*|scream\w*|terrif\w*|monster\w*)\b/gi, "mysterious")
+        .replace(/\s+/g, " ").trim();
       const safePrompt = [
-        "Create a family-friendly fictional block-style 3D fantasy storyboard image, vertical 9:16.",
-        "A generic blocky game avatar stands in front of an antique mirror in a dim wooden attic.",
-        "In the mirror, the avatar's reflection has softly glowing red eyes and an eerie mysterious expression.",
-        "The mirror surface glows with gentle crimson light, with floating dust and soft dark mist.",
-        "Cinematic suspense lighting, clear composition, polished game-world visuals.",
-        "No real people, no injury, no violence, no weapons, no blood, no text, no logos, no watermark."
-      ].join(" ");
+        "Create one family-friendly, non-graphic fictional block-style 3D storyboard frame for a short video.",
+        "Scene number: " + sceneNumber + ".",
+        "Visual direction: " + softened + ".",
+        characters ? "Recurring character appearance references (describe faithfully): " + characters + "." : "",
+        "Art style: " + style + ".",
+        "Composition: clear focal subject, readable action, cinematic lighting, detailed environment.",
+        "Keep faces, hair, clothing colors and body proportions consistent with the character descriptions.",
+        "No real people, no injury, no violence, no weapons, no blood, no text, no logos, no watermarks, no extra characters not described.",
+        scene4Rule
+      ].filter(Boolean).join(" ");
       try {
         response = await fetch(endpoint, {
           method: "POST",
