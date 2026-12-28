@@ -904,7 +904,7 @@ async function compressSceneImage(dataUrl){
   const img=new Image();
   img.onload=()=>{
    try{
-    const maxW=720,maxH=1280,scale=Math.min(1,maxW/img.width,maxH/img.height);
+    const maxW=1080,maxH=1920,scale=Math.min(1,maxW/img.width,maxH/img.height);
     const canvas=document.createElement('canvas');
     canvas.width=Math.max(1,Math.round(img.width*scale));
     canvas.height=Math.max(1,Math.round(img.height*scale));
@@ -912,7 +912,7 @@ async function compressSceneImage(dataUrl){
     if(!ctx)throw new Error('Image compression is unavailable in this browser.');
     ctx.fillStyle='#090611';ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    resolve(canvas.toDataURL('image/jpeg',0.82));
+    resolve(canvas.toDataURL('image/jpeg',0.94));
    }catch(e){reject(e)}
   };
   img.onerror=()=>reject(new Error('Cloudflare image could not be decoded.'));
@@ -977,15 +977,15 @@ async function exportStoryboardVideo(){
  }).filter(Boolean);
  if(!entries.length){status.textContent='Generate at least one scene image first.';return}
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='WebM export is not supported in this browser. Try current Chrome.';return}
- const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;const ctx=canvas.getContext('2d'),stream=canvas.captureStream(24);
+ const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d'),stream=canvas.captureStream(30);
  let audioContext=null,audioSource=null,audioBuffer=null,audioDestination=null;
  if(audioFile){try{audioContext=new (window.AudioContext||window.webkitAudioContext)();const bytes=await audioFile.arrayBuffer();audioBuffer=await audioContext.decodeAudioData(bytes);audioDestination=audioContext.createMediaStreamDestination();audioSource=audioContext.createBufferSource();audioSource.buffer=audioBuffer;audioSource.connect(audioDestination);audioDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));await audioContext.resume();if(entries.length){const perSceneDuration=audioBuffer.duration/entries.length;entries.forEach(entry=>{entry.durationSeconds=perSceneDuration})}}catch(e){if(audioContext)await audioContext.close().catch(()=>{});stream.getTracks().forEach(t=>t.stop());status.textContent='Could not read this audio file. Please use MP3 or WAV.';return}}
  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){status.textContent='WebM recording is not supported.';stream.getTracks().forEach(t=>t.stop());return}
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2200000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:8000000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  const stopped=new Promise(resolve=>rec.onstop=resolve),seconds=Math.max(2,Math.min(5,+document.getElementById('videoSeconds').value||3));
  btn.disabled=true;link.style.display='none';progress.style.width='0%';status.textContent=audioFile?'Rendering video and mixing narration... Keep this page open.':'Rendering silent storyboard. Keep this page open.';rec.start();if(audioSource)audioSource.start();
  try{for(let i=0;i<entries.length;i++){const img=new Image();img.src=entries[i].imageDataUrl;await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not load a saved scene image.'))});
- const scale=Math.max(canvas.width/img.width,canvas.height/img.height),w=img.width*scale,h=img.height*scale;ctx.fillStyle='#090611';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,canvas.height-100,canvas.width,100);ctx.fillStyle='#fff';ctx.font='bold 28px sans-serif';ctx.fillText('DARKVERSE  •  SCENE '+(i+1),28,canvas.height-48);progress.style.width=Math.round((i+1)/entries.length*100)+'%';status.textContent='Rendering scene '+(i+1)+' of '+entries.length;if(/YOU ARE NEXT/i.test(entries[i].sceneText||'')){ctx.save();ctx.fillStyle='rgba(12,0,0,.72)';ctx.fillRect(70,canvas.height*0.68,canvas.width-140,92);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 52px sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#ff1744';ctx.shadowBlur=18;ctx.fillText('YOU ARE NEXT',canvas.width/2,canvas.height*0.68+46);ctx.restore()}const sceneDuration=audioBuffer?entries[i].durationSeconds:Math.max(2,Math.min(15,entries[i].durationSeconds||seconds));await new Promise(ok=>setTimeout(ok,Math.max(0.1,sceneDuration)*1000))}
+ const scale=Math.max(canvas.width/img.width,canvas.height/img.height),w=img.width*scale,h=img.height*scale;ctx.fillStyle='#090611';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,(canvas.width-w)/2,(canvas.height-h)/2,w,h);progress.style.width=Math.round((i+1)/entries.length*100)+'%';status.textContent='Rendering scene '+(i+1)+' of '+entries.length;if(/YOU ARE NEXT/i.test(entries[i].sceneText||'')){ctx.save();ctx.fillStyle='rgba(12,0,0,.72)';ctx.fillRect(70,canvas.height*0.68,canvas.width-140,92);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 52px sans-serif';ctx.fillStyle='#fff';ctx.shadowColor='#ff1744';ctx.shadowBlur=18;ctx.fillText('YOU ARE NEXT',canvas.width/2,canvas.height*0.68+46);ctx.restore()}const sceneDuration=audioBuffer?entries[i].durationSeconds:Math.max(2,Math.min(15,entries[i].durationSeconds||seconds));await new Promise(ok=>setTimeout(ok,Math.max(0.1,sceneDuration)*1000))}
  rec.stop();await stopped;const blob=new Blob(chunks,{type:mime}),objectUrl=URL.createObjectURL(blob);link.href=objectUrl;link.download='darkverse-'+(audioFile?'narrated-':'storyboard-')+Date.now()+'.webm';link.style.display='inline-block';status.textContent=audioFile?'Narrated WebM exported with your selected audio track.':'Silent storyboard exported. Add narration audio and export again to include voice.'
  }catch(e){if(rec.state!=='inactive')rec.stop();await stopped;status.textContent=e.message||'Video export failed.'}finally{stream.getTracks().forEach(t=>t.stop());if(audioContext)await audioContext.close().catch(()=>{});btn.disabled=false}
 }
